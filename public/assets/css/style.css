@@ -368,3 +368,8 @@ body {
 .muted {
     color: #6b7280;
 }
+
+.node-info {
+    margin-top: 0.5rem;
+    font-family: monospace;
+}
