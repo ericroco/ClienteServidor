@@ -27,6 +27,12 @@
 - **Rationale:** la imagen `php:8.1-apache` no trae `php.ini`, así que `display_errors` queda encendido, y anuncia `Apache/2.4.65 (Debian)` y `PHP/8.1.34`.
 - **Política de contenido:** `script-src 'self' 'unsafe-inline'` porque Miembros, Clases y los formularios del módulo usan `onclick`/`onsubmit`; aun así bloquea scripts de otros orígenes, objetos, el cambio de `<base>`, el envío de formularios a otros sitios y que la página se muestre dentro de otra.
 
+## R6b. Carrera entre asignar y poner en mantenimiento
+
+- **Decision:** las dos operaciones toman la fila del casillero con `SELECT ... FOR UPDATE` dentro de una transacción (rasgo `LocksLockerRow`); si la llamada ya está dentro de una transacción, usa esa.
+- **Rationale:** con `READ COMMITTED`, el `INSERT ... SELECT` de la asignación y el `UPDATE ... WHERE NOT EXISTS` del mantenimiento no se bloquean entre sí: la clave foránea toma `FOR KEY SHARE` y el `UPDATE` de una columna que no es clave toma `FOR NO KEY UPDATE`, que son compatibles. Con el bloqueo, la segunda operación espera y su sentencia ve lo que la primera confirmó.
+- **Alternatives considered:** nivel `SERIALIZABLE` (obliga a reintentar ante errores de serialización); una restricción en la base que relacione las dos tablas (PostgreSQL no tiene `CHECK` entre tablas sin un disparador).
+
 ## R6. Línea base y corrida final
 
 - **Decision:** reproducir en un contenedor los pasos exactos de `ci-cd.yml` y `security.yml` sobre una copia de `upstream/main` y otra de esta rama, y completar con las corridas de GitHub Actions cuando el fork las tenga habilitadas.

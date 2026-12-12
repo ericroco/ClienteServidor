@@ -27,7 +27,15 @@ Spec de origen: [`specs/004-seguridad-pipeline/`](../specs/004-seguridad-pipelin
    - errores fatales con rutas del servidor;
    - versiones de Apache y PHP en las cabeceras;
    - la falta de cabeceras de seguridad.
-4. **Lo que queda pendiente está en los módulos del profesor o en la plataforma**, y se deja como
+4. **Una revisión de código independiente del módulo** encontró 6 hallazgos más, ninguno crítico
+   ni alto:
+   - una carrera entre asignar y poner en mantenimiento;
+   - parámetros como arreglo que rompían todas las páginas;
+   - textos y fechas que la base rechaza con un error 500;
+   - un miembro borrado durante la asignación.
+
+   Se corrigieron 5 y el sexto queda como decisión documentada (sección 5.1).
+5. **Lo que queda pendiente está en los módulos del profesor o en la plataforma**, y se deja como
    recomendación:
    - Miembros, Clases y Pagos eliminan por GET y no tienen token CSRF;
    - no hay autenticación ni HTTPS;
@@ -64,12 +72,12 @@ Clasificación de cada advertencia:
 | Paso | Qué revisa | ¿Bloquea? | Línea base | Módulo completo | Clasificación |
 |---|---|---|---|---|---|
 | Verificar sintaxis PHP | `php -l` en todo archivo `.php` fuera de `vendor/` | sí | 20 archivos, 0 errores | 49 archivos, 0 errores | ✅ |
-| PHP_CodeSniffer (PSR-12) | estilo en `config/`, `models/`, `controllers/` y `public/index.php` | no (`\|\| true`) | 273 errores y 9 advertencias en 10 archivos | 276 errores y 11 advertencias en 19 archivos | 🟡 ver detalle |
+| PHP_CodeSniffer (PSR-12) | estilo en `config/`, `models/`, `controllers/` y `public/index.php` | no (`\|\| true`) | 273 errores y 9 advertencias en 10 archivos | 277 errores y 11 advertencias en 20 archivos | 🟡 ver detalle |
 | PHPStan nivel 5 | tipos y errores lógicos en `config/`, `models/`, `controllers/` | no (`\|\| true`) | sin errores | sin errores | ✅ |
 
 **Detalle de PHPCS.** El código nuevo tiene dos tipos de aviso, y ninguno es un problema de
 seguridad:
-- `MissingNamespace`, uno en cada una de las 9 clases nuevas. Es a propósito: el autoload de
+- `MissingNamespace`, uno en cada una de las 9 clases nuevas y en el rasgo `LocksLockerRow`. Es a propósito: el autoload de
   `public/index.php` busca las clases por nombre, sin namespace, igual que en los modelos del
   profesor.
 - `SideEffects`, en `Locker.php` y `LockerAssignment.php`, por el `require_once` de
@@ -85,17 +93,17 @@ parte del router y de la conexión.
 | Paso | Qué revisa | ¿Bloquea? | Línea base | Módulo completo | Clasificación |
 |---|---|---|---|---|---|
 | `composer audit` | vulnerabilidades conocidas en las dependencias | no | sin avisos | sin avisos | ✅ |
-| Funciones peligrosas | `grep` de `eval`, `exec`, `system`, `shell_exec`, `passthru` | no | 755 coincidencias: 738 en `vendor/` y 17 propias, todas `execute(` | 778: 738 en `vendor/` y 40 propias, todas `execute(` | 🟡 `exec` coincide dentro de `$stmt->execute()`; `vendor/` son herramientas de desarrollo que no se despliegan |
+| Funciones peligrosas | `grep` de `eval`, `exec`, `system`, `shell_exec`, `passthru` | no | 755 coincidencias: 738 en `vendor/` y 17 propias, todas `execute(` | 785: 738 en `vendor/` y 47 propias, todas `execute(` | 🟡 `exec` coincide dentro de `$stmt->execute()`; `vendor/` son herramientas de desarrollo que no se despliegan |
 | Prepared statements | `grep -r "->query("` en `models/` y `controllers/` | no | **no se ejecuta** | **no se ejecuta** | 🟠 el paso está roto (ver 4.1) |
-| Sanitización de salidas | `echo` con variable sin `htmlspecialchars` en `views/` | no | 39 líneas | las mismas 39; 0 en las vistas del módulo | 🟡 ver detalle |
+| Sanitización de salidas | `echo` con variable sin `htmlspecialchars` en `views/` | no | 39 líneas | 37: las 2 de `header.php` se escaparon al corregir H13; 0 en las vistas del módulo | 🟡 ver detalle |
 
-**Detalle de las 39 salidas.** Todas están en vistas del profesor, que esta spec no modifica:
+**Detalle de las 39 salidas de la línea base.** Todas están en vistas del profesor:
 
 | Tipo | Líneas | Ejemplo | Clasificación |
 |---|---|---|---|
 | Texto fijo según una condición | 29 | `echo isset($errors['name']) ? 'error' : ''` | 🟡 no imprime datos |
 | Identificador o monto numérico de la base | 8 | `echo $member['id']`, `number_format($payment['amount'], 2)` | 🟡 enteros y decimales que pone la base |
-| Mensaje elegido de un arreglo fijo | 2 | `echo $messages[$_GET['success']] ?? 'Operación exitosa'` en `header.php` | 🟡 nunca imprime el valor recibido |
+| Mensaje elegido de un arreglo fijo | 2 | `echo $messages[$_GET['success']] ?? 'Operación exitosa'` en `header.php` | 🟡 nunca imprime el valor recibido; pero con `success[]` rompía la página (H13), y en la 004 quedaron escapadas |
 
 Ninguna permite XSS hoy. Aun así, se recomienda escaparlas todas para que la regla no tenga
 excepciones.
@@ -117,15 +125,14 @@ usuario, así que no hay inyección. El módulo de casilleros usa solo `prepare(
 
 | Paso | Qué revisa | ¿Bloquea? | Línea base | Módulo completo | Clasificación |
 |---|---|---|---|---|---|
-| PHPUnit con cobertura | pruebas del proyecto | no (`\|\| true`) | «No se encontró configuración de PHPUnit, saltando pruebas» | 116 pruebas, 0 fallos; 19 de integración se saltan porque el job no tiene base | ✅ |
+| PHPUnit con cobertura | pruebas del proyecto | no (`\|\| true`) | «No se encontró configuración de PHPUnit, saltando pruebas» | 124 pruebas, 0 fallos; 22 de integración y de concurrencia se saltan porque el job no tiene base | ✅ |
 
-Con la base disponible (entorno Docker) pasan las 116 pruebas. Cobertura medida con PCOV:
+Con la base disponible (entorno Docker) pasan las 124 pruebas. Cobertura medida con PCOV:
 
 | Clase del módulo | Líneas cubiertas |
 |---|---|
-| `LockerRules`, `LockerAssignmentRules`, `FrontController` | 100 % |
-| `LockerAssignment` | 98 % |
-| `Locker` | 92 % |
+| `LockerRules`, `LockerAssignmentRules`, `LockerAssignment`, `FrontController` | 100 % |
+| `Locker` | 93 % |
 | `CsrfToken` | 58 % (el resto abre la sesión de PHP) |
 | `RequestGuard` | 37 % (el resto envía la respuesta y termina el proceso) |
 | `LockerController`, `LockerAssignmentController` | 0 %: escriben la página y terminan con `exit`, así que se verifican con los recorridos `curl` de cada `quickstart.md` |
@@ -136,7 +143,7 @@ Con la base disponible (entorno Docker) pasan las 116 pruebas. Cobertura medida 
 |---|---|---|---|---|
 | Dependency Check | que exista `composer.json` y la versión de PHP | no | correcto | ✅ |
 | Build · estructura | que existan `config/`, `models/`, `controllers/`, `views/`, `public/` y `public/index.php` | sí, si fallan los jobs anteriores | correcta | ✅ |
-| Build · reporte | cuenta los archivos PHP y sube `build-report` | no | 20 en la línea base; 49 en el módulo completo | ✅ |
+| Build · reporte | cuenta los archivos PHP y sube `build-report` | no | 20 en la línea base; 51 en el módulo completo | ✅ |
 | Notification | resumen del pipeline | no | imprime ✅ fijos aunque otro job falle | 🟠 ver 4.4 |
 
 ## 4. `security.yml` y problemas del propio pipeline
@@ -212,6 +219,21 @@ código compartido se corrigieron en la 004.
 
 `TRACE` ya estaba deshabilitado en la imagen (`TraceEnable Off`); la 004 lo deja explícito.
 
+### 5.1 Hallazgos de la revisión de código del módulo
+
+Una revisión independiente leyó todo el código nuevo (specs 000 a 005) buscando inyecciones, CSRF,
+carreras, validación y manejo de errores. No encontró problemas críticos ni altos. Cada hallazgo
+se confirmó antes de corregirlo, y cada corrección tiene su prueba:
+
+| # | Hallazgo | Severidad | Escenario | Estado |
+|---|---|---|---|---|
+| H13 | **Un parámetro como arreglo rompía todas las páginas** | Media | `?success[]=x` o `?error[]=x` daban 500 y una página cortada, incluso la de error, porque `header.php` usaba el arreglo como índice | ✅ `is_string` antes de buscar el mensaje: 200 y página completa |
+| H14 | **Carrera entre asignar y poner en mantenimiento** | Media | dos peticiones a la vez podían dejar un casillero asignado y en mantenimiento, con el ocupante oculto en la lista | ✅ las dos operaciones bloquean la fila del casillero (`SELECT ... FOR UPDATE`) dentro de una transacción; `LockerConcurrencyTest` comprueba que una espera a la otra |
+| H15 | **Año 0000 en la fecha** | Baja | `assigned_on=0000-01-01` pasaba la validación y la base respondía con error 500 | ✅ «Escriba una fecha válida» (422) |
+| H16 | **Textos que la base no guarda** | Baja | una ubicación o unas notas con UTF-8 inválido o un byte nulo daban 500 | ✅ «Escriba el texto sin caracteres inválidos» (422) |
+| H17 | **Miembro borrado durante la asignación** | Baja | si el miembro se borra entre la validación y el `INSERT`, la clave foránea daba 500 | ✅ se muestra el mensaje de cambio simultáneo |
+| H18 | **Borrar un miembro borra su historial de casilleros** | Baja | `member_id ... ON DELETE CASCADE` | ⏳ decisión de la spec 000: el borrado de Miembros del profesor no maneja errores de clave foránea. Recomendación R8 |
+
 ### Cambios de la 004
 
 | Archivo | Cambio | Corrige |
@@ -222,6 +244,9 @@ código compartido se corrigieron en la 004.
 | `docker/php/vhost.conf` y `Dockerfile` | `mod_headers`, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy`, `ServerTokens Prod`, `ServerSignature Off`, `TraceEnable Off`, `Options -Indexes` | H5, H6 |
 | `docker/php/gimnasio.ini` | `expose_php`, `display_errors` y `display_startup_errors` apagados; `log_errors` encendido | H2, H5 |
 | `docker/cliente/default.conf.template` | `nosniff` en los archivos estáticos del nodo cliente | H6 |
+| `views/layouts/header.php` | el mensaje se busca solo si el parámetro es texto, y se escapa | H13 |
+| `models/LocksLockerRow.php`, `Locker.php`, `LockerAssignment.php` | bloqueo de la fila del casillero al asignar y al poner mantenimiento; la violación de clave foránea se trata como cambio simultáneo | H14, H17 |
+| `models/LockerRules.php`, `LockerAssignmentRules.php` | textos en UTF-8 válido y sin bytes nulos; años desde el 1 | H15, H16 |
 
 La política de contenido permite scripts en línea (`'unsafe-inline'`) porque Miembros y Clases
 confirman la eliminación con `onclick`. Aun así impide:
@@ -241,6 +266,8 @@ confirman la eliminación con `onclick`. Aun así impide:
 | Casilleros con la base detenida | `500` «Ocurrió un error en el servidor. Intente de nuevo más tarde.». En el log: `Error en LockerController::index \| RuntimeException: No se pudo conectar con la base de datos. ... \| causado por PDOException: SQLSTATE[08006] ...` |
 | Cabeceras | `Server: Apache`, sin `X-Powered-By`, con las 5 cabeceras de seguridad |
 | `TRACE /` | `405` |
+| `?success[]=x` y `?error[]=x` | `200` y `404` con la página completa |
+| `assigned_on=0000-01-01` y una ubicación con `\xff` | `422` con el mensaje del campo |
 | Miembros, Clases, Pagos, Casilleros y Asignaciones | `200` |
 
 ## 6. Controles de seguridad del módulo de casilleros
@@ -250,8 +277,8 @@ confirman la eliminación con `onclick`. Aun así impide:
 | Consultas preparadas con parámetros, sin `->query(` | `models/Locker.php`, `models/LockerAssignment.php` | búsqueda sin coincidencias; pruebas de integración |
 | `htmlspecialchars` en toda salida | `views/lockers/`, `views/locker_assignments/` | 0 salidas sin escapar; una ubicación con `<script>` se muestra escapada |
 | Solo POST y token CSRF por sesión, comparado con `hash_equals` | `CsrfToken`, `RequestGuard` | GET → 405, sin token o con token falso → 403 (pruebas y `curl`) |
-| Validación en el servidor con mensajes por campo | `LockerRules`, `LockerAssignmentRules` | 55 pruebas unitarias |
-| Escrituras condicionales contra cambios simultáneos | `UPDATE ... WHERE NOT EXISTS`, `INSERT ... SELECT ... WHERE` | pruebas de integración |
+| Validación en el servidor con mensajes por campo | `LockerRules`, `LockerAssignmentRules` | 60 pruebas unitarias |
+| Escrituras condicionales y bloqueo de la fila del casillero contra cambios simultáneos | `UPDATE ... WHERE NOT EXISTS`, `INSERT ... SELECT ... WHERE`, `SELECT ... FOR UPDATE` | pruebas de integración y `LockerConcurrencyTest` |
 | Reglas también en la base | índices únicos parciales, `CHECK`, `ON DELETE RESTRICT` | spec 000 |
 | Cookie de sesión `HttpOnly`, `SameSite=Lax`, modo estricto | `CsrfToken::fromSession()` | revisión del código |
 | Sin credenciales en el código | `Database::connectionSettings()` y `.env` fuera de git | paso de credenciales y TruffleHog |
@@ -268,6 +295,7 @@ confirman la eliminación con `onclick`. Aun así impide:
 | R5 | Actualizar a PHP 8.3 o superior y a PostgreSQL 16 o superior | H11 |
 | R6 | Hacer idempotente la carga de clases de ejemplo (`WHERE NOT EXISTS`, como en los casilleros) | H12 |
 | R7 | Llevar los `onclick` y `onsubmit` a `main.js` para quitar `'unsafe-inline'` de la política de contenido | H6 |
+| R8 | Conservar el historial al borrar un miembro: baja lógica de miembros, o `ON DELETE RESTRICT` con un mensaje en el borrado de Miembros | H18 |
 
 ## 8. Corridas en GitHub Actions
 
