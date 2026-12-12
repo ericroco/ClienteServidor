@@ -31,6 +31,8 @@ El router pasa a `FrontController`, que solo ejecuta acciones públicas válidas
 
 ```text
 controllers/FrontController.php       resolución de rutas y manejo de errores
+models/LocksLockerRow.php             bloqueo de la fila del casillero (revisión de código)
+views/layouts/header.php              mensajes solo con parámetros de texto
 public/index.php                      usa FrontController y muestra la página de error
 config/database.php                   error de conexión genérico
 views/errors/request_rejected.php     página de error común para 403, 404, 405 y 500
@@ -40,5 +42,6 @@ docker/php/gimnasio.ini               expose_php, display_errors y log_errors
 docker/cliente/default.conf.template  nosniff en los archivos estáticos
 tests/FrontControllerTest.php
 tests/DatabaseConnectionTest.php
+tests/LockerConcurrencyTest.php
 docs/INFORME_SEGURIDAD.md
 ```

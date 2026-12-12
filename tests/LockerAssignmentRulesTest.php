@@ -197,6 +197,7 @@ final class LockerAssignmentRulesTest extends TestCase
             'formato local' => ['12/12/2026'],
             'texto' => ['mañana'],
             'con hora' => ['2026-12-12 10:00'],
+            'año cero' => ['0000-01-01'],
         ];
     }
 
@@ -247,5 +248,12 @@ final class LockerAssignmentRulesTest extends TestCase
         $this->assertTrue(LockerAssignmentRules::isExpired(['expires_on' => '2026-12-11'], $today));
         $this->assertFalse(LockerAssignmentRules::isExpired(['expires_on' => '2026-12-12'], $today));
         $this->assertFalse(LockerAssignmentRules::isExpired(['expires_on' => null], $today));
+    }
+
+    public function testNotesMustBeStorableText(): void
+    {
+        $errors = $this->errorsFor($this->assignment(['notes' => "Llave \xff"]));
+
+        $this->assertSame('Escriba el texto sin caracteres inválidos', $errors['notes'] ?? null);
     }
 }

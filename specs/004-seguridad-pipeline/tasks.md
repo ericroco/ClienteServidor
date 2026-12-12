@@ -20,3 +20,10 @@
 - [x] T008 [US4] `docs/INFORME_SEGURIDAD.md`.
 - [x] T009 Recorrer [quickstart.md](quickstart.md); PHPUnit, PHPCS y PHPStan.
 - [x] T010 Estado en `plan.md` y PR.
+
+## Fase 4: Revisión de código
+
+- [x] T011 Revisión independiente del código del módulo: 2 hallazgos medios y 4 bajos, sin críticos ni altos.
+- [x] T012 Pruebas en rojo: `LockerConcurrencyTest` (2), textos inválidos, año 0000 y miembro borrado (7 fallas).
+- [x] T013 Correcciones: `LocksLockerRow`, `LockerRules::isStorableText`, año mínimo, violación de clave foránea como cambio simultáneo y `header.php` con `is_string`. 124 pruebas en verde.
+- [x] T014 Sección 5.1 del informe y recomendación R8.

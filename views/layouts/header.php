@@ -35,7 +35,7 @@
                     'assigned' => 'Casillero asignado',
                     'released' => 'Casillero liberado'
                 ];
-                echo $messages[$_GET['success']] ?? 'Operación exitosa';
+                echo htmlspecialchars($messages[is_string($_GET['success']) ? $_GET['success'] : ''] ?? 'Operación exitosa');
                 ?>
             </div>
         <?php endif; ?>
@@ -50,7 +50,7 @@
                     'locker_has_history' => 'El casillero tiene asignaciones registradas y no se puede eliminar. Póngalo en mantenimiento si ya no se usa.',
                     'assignment_already_released' => 'La asignación ya estaba liberada'
                 ];
-                echo $messages[$_GET['error']] ?? 'Ha ocurrido un error';
+                echo htmlspecialchars($messages[is_string($_GET['error']) ? $_GET['error'] : ''] ?? 'Ha ocurrido un error');
                 ?>
             </div>
         <?php endif; ?>

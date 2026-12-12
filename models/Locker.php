@@ -4,6 +4,8 @@ require_once __DIR__ . '/../config/database.php';
 
 class Locker
 {
+    use LocksLockerRow;
+
     private const FOREIGN_KEY_VIOLATION = '23503';
 
     private PDO $db;
@@ -65,17 +67,19 @@ class Locker
 
     public function startMaintenance(int $id): bool
     {
-        $statement = $this->db->prepare(
-            'UPDATE lockers SET under_maintenance = TRUE
-             WHERE id = :id
-               AND NOT EXISTS (
-                   SELECT 1 FROM locker_assignments
-                   WHERE locker_id = :locker_id AND released_on IS NULL
-               )'
-        );
-        $statement->execute(['id' => $id, 'locker_id' => $id]);
+        return $this->withLockedLocker($id, function () use ($id): bool {
+            $statement = $this->db->prepare(
+                'UPDATE lockers SET under_maintenance = TRUE
+                 WHERE id = :id
+                   AND NOT EXISTS (
+                       SELECT 1 FROM locker_assignments
+                       WHERE locker_id = :locker_id AND released_on IS NULL
+                   )'
+            );
+            $statement->execute(['id' => $id, 'locker_id' => $id]);
 
-        return $statement->rowCount() === 1;
+            return $statement->rowCount() === 1;
+        });
     }
 
     public function endMaintenance(int $id): bool

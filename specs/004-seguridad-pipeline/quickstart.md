@@ -11,4 +11,8 @@ Con el entorno reconstruido (`docker compose up -d --build`). En PowerShell usar
 7. Las páginas de Miembros, Clases, Pagos, Casilleros y Asignaciones responden 200, y eliminar o liberar sigue pidiendo confirmación.
 8. Nodo cliente: `curl -I http://localhost:8081/assets/css/style.css` → `X-Content-Type-Options: nosniff`.
 
-Resultado de la verificación del 2026-12-12: los ocho pasos dieron lo esperado.
+9. `curl -i "http://localhost:8080/index.php?controller=locker&action=index&success[]=x"` → `200` con la página completa.
+10. Asignar con fecha `0000-01-01`, o crear un casillero con una ubicación en UTF-8 inválido → `422` con el mensaje del campo.
+11. `docker compose exec app vendor/bin/phpunit tests/LockerConcurrencyTest.php` → 2 pruebas en verde.
+
+Resultado de la verificación del 2026-12-12: los once pasos dieron lo esperado.

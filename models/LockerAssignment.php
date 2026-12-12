@@ -4,7 +4,9 @@ require_once __DIR__ . '/../config/database.php';
 
 class LockerAssignment
 {
-    private const UNIQUE_VIOLATION = '23505';
+    use LocksLockerRow;
+
+    private const CONCURRENT_CHANGE_CODES = ['23505', '23503'];
 
     private PDO $db;
 
@@ -96,6 +98,21 @@ class LockerAssignment
 
     public function create(array $assignment): ?int
     {
+        try {
+            return $this->withLockedLocker(
+                (int) $assignment['locker_id'],
+                fn (): ?int => $this->insertWhenLockerIsUsable($assignment)
+            );
+        } catch (PDOException $exception) {
+            if (in_array((string) $exception->getCode(), self::CONCURRENT_CHANGE_CODES, true)) {
+                return null;
+            }
+            throw $exception;
+        }
+    }
+
+    private function insertWhenLockerIsUsable(array $assignment): ?int
+    {
         $statement = $this->db->prepare(
             'INSERT INTO locker_assignments (locker_id, member_id, assigned_on, expires_on, notes)
              SELECT l.id, CAST(:member_id AS INTEGER), CAST(:assigned_on AS DATE),
@@ -105,20 +122,13 @@ class LockerAssignment
              RETURNING id'
         );
 
-        try {
-            $statement->execute([
-                'locker_id' => (int) $assignment['locker_id'],
-                'member_id' => (int) $assignment['member_id'],
-                'assigned_on' => $assignment['assigned_on'],
-                'expires_on' => $assignment['expires_on'] === '' ? null : $assignment['expires_on'],
-                'notes' => $assignment['notes'] === '' ? null : $assignment['notes'],
-            ]);
-        } catch (PDOException $exception) {
-            if ((string) $exception->getCode() === self::UNIQUE_VIOLATION) {
-                return null;
-            }
-            throw $exception;
-        }
+        $statement->execute([
+            'locker_id' => (int) $assignment['locker_id'],
+            'member_id' => (int) $assignment['member_id'],
+            'assigned_on' => $assignment['assigned_on'],
+            'expires_on' => $assignment['expires_on'] === '' ? null : $assignment['expires_on'],
+            'notes' => $assignment['notes'] === '' ? null : $assignment['notes'],
+        ]);
 
         $id = $statement->fetchColumn();
 
