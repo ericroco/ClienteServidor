@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: User description: "Spec 000 (Erick): dejar listo el repositorio para trabajar por specs. Spec Kit y constitución, roadmap con fichas, plantilla de PR, entorno local igual para los tres, configuración de la base de datos sin credenciales en el código, modelo de datos de casilleros y asignaciones acordado y cargado, y pruebas automáticas listas para usarse."
+**Input**: User description: "Spec 000 (Erick): dejar listo el repositorio para trabajar por specs. Spec Kit y constitución, roadmap con fichas, plantilla de PR, entorno local igual en cualquier máquina, configuración de la base de datos sin credenciales en el código, modelo de datos de casilleros y asignaciones acordado y cargado, y pruebas automáticas listas para usarse."
 
 ## Clarifications
 
