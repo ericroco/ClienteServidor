@@ -268,13 +268,13 @@ PR, porque son el material de la 004 y del video.
 | 002 | implementada, en revisión | [#9](https://github.com/ericroco/ClienteServidor/pull/9) |
 | 003 | implementada, en revisión | [#10](https://github.com/ericroco/ClienteServidor/pull/10) |
 | 004 | implementada, en revisión | [#11](https://github.com/ericroco/ClienteServidor/pull/11) |
-| 005 | por empezar | — |
+| 005 | implementada, en revisión | [#12](https://github.com/ericroco/ClienteServidor/pull/12) |
 
 ---
 
 ## 9. Video de 5 minutos: esquema
 
-El guion detallado es parte de la 005.
+El guion detallado está en [`docs/GUION_VIDEO.md`](docs/GUION_VIDEO.md).
 
 | Tiempo | Qué se muestra |
 |---|---|
