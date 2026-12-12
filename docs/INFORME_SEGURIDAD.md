@@ -21,6 +21,10 @@ Spec de origen: [`specs/004-seguridad-pipeline/`](../specs/004-seguridad-pipelin
    - La búsqueda de funciones peligrosas revisa `vendor/`, con 755 coincidencias.
    - Solo bloquean tres cosas: la sintaxis, el esquema de la base y el paso de credenciales, y
      este último no detecta una clave guardada en `DB_PASS`.
+   - En GitHub, tres controles dan verde sin revisar nada (sección 4.5):
+     - PHPStan rechazaba `phpstan.neon`; la 004 lo corrige y ahora analiza sin errores;
+     - TruffleHog revisa 0 bytes en cada PR; en local, el historial completo no tiene secretos;
+     - Snyk no tiene token ni `composer.lock`.
 3. **La revisión manual encontró riesgos que el pipeline no ve**, y la 004 los corrigió:
    - un XSS reflejado en el router;
    - errores internos y de PDO mostrados al usuario;
@@ -71,9 +75,9 @@ Clasificación de cada advertencia:
 
 | Paso | Qué revisa | ¿Bloquea? | Línea base | Módulo completo | Clasificación |
 |---|---|---|---|---|---|
-| Verificar sintaxis PHP | `php -l` en todo archivo `.php` fuera de `vendor/` | sí | 20 archivos, 0 errores | 49 archivos, 0 errores | ✅ |
+| Verificar sintaxis PHP | `php -l` en todo archivo `.php` fuera de `vendor/` | sí | 20 archivos, 0 errores | 51 archivos, 0 errores | ✅ |
 | PHP_CodeSniffer (PSR-12) | estilo en `config/`, `models/`, `controllers/` y `public/index.php` | no (`\|\| true`) | 273 errores y 9 advertencias en 10 archivos | 277 errores y 11 advertencias en 20 archivos | 🟡 ver detalle |
-| PHPStan nivel 5 | tipos y errores lógicos en `config/`, `models/`, `controllers/` | no (`\|\| true`) | sin errores | sin errores | ✅ |
+| PHPStan nivel 5 | tipos y errores lógicos en `config/`, `models/`, `controllers/` | no (`\|\| true`) | en GitHub no analiza: «Invalid configuration». En local (1.12), sin errores | sin errores en GitHub (2.4) y en local (1.12), con `phpstan.neon` corregido | 🟠 control apagado en la base; corregido en la 004 |
 
 **Detalle de PHPCS.** El código nuevo tiene dos tipos de aviso, y ninguno es un problema de
 seguridad:
@@ -87,6 +91,16 @@ seguridad:
 El resto de los errores ya estaba en el código del profesor: 173 espacios al final de línea, 60
 llaves de función y 9 declaraciones de clase. Con la 004 bajan algunos, porque se reescribió una
 parte del router y de la conexión.
+
+**Detalle de PHPStan.** El job instala PHPStan con `composer require --dev phpstan/phpstan`, sin
+versión, así que en GitHub corre la 2.x. `phpstan.neon` traía dos opciones de la 1.x
+(`checkMissingIterableValueType` y `checkGenericClassInNonGenericObjectType`) que la 2.x rechaza.
+PHPStan terminaba con «Invalid configuration» antes de analizar, y `|| true` dejaba el paso en
+verde. Esto pasa desde la `main` del profesor.
+
+La 004 quita esas dos opciones. Solo actúan desde el nivel 6, así que en el nivel 5 no cambian
+nada. Con el archivo corregido, PHPStan 2.4 no encuentra errores ni en la `main` del profesor ni en
+el módulo completo.
 
 ### Security Analysis
 
@@ -152,8 +166,8 @@ Con la base disponible (entorno Docker) pasan las 124 pruebas. Cobertura medida 
 
 | Paso | Qué revisa | ¿Bloquea? | Resultado | Clasificación |
 |---|---|---|---|---|
-| Snyk | vulnerabilidades en dependencias con severidad alta | no | no corre: el fork no tiene el secreto `SNYK_TOKEN` | 🟠 control apagado |
-| TruffleHog | secretos en los commits entre `main` y el PR | no | en GitHub (sección 8). En local, el historial no tiene claves: `.env` está en `.gitignore` y la conexión lee variables de entorno | ✅ |
+| Snyk | vulnerabilidades en dependencias con severidad alta | no | no revisa nada: «No supported files found», porque `composer.lock` está en `.gitignore`; además, el fork no tiene el secreto `SNYK_TOKEN` | 🟠 control apagado, ver 4.5 |
+| TruffleHog | secretos en los commits entre `main` y el PR | no | en GitHub revisa 0 bytes en cada PR (ver 4.5). En local, todo el historial: 386 fragmentos, 0 secretos | 🟠 control apagado en GitHub; ✅ en local |
 | `composer audit --format=json` | dependencias | no | sin avisos | ✅ |
 | Credenciales en `config/` | `grep "password.*=.*['\"]..."` | **sí** | 0 coincidencias en las dos versiones | ✅, pero ver 4.3 |
 | Reporte | `security-report.md` | no | se genera con ✅ fijos | 🟠 ver 4.4 |
@@ -184,7 +198,7 @@ Corrección propuesta: `grep -rn --include="*.php" -e '->query(' models/ control
   aviso.
 - Solo mira `config/`.
 
-TruffleHog cubre parte de esto, pero no bloquea (`continue-on-error`).
+TruffleHog debería cubrir parte de esto, pero no bloquea (`continue-on-error`) y en los PR no revisa nada (4.5).
 
 ### 4.4 Qué hace que un PR quede en rojo
 
@@ -196,6 +210,21 @@ Solo tres cosas:
 PHPCS, PHPStan, las búsquedas de seguridad y PHPUnit terminan en `|| true` o
 `continue-on-error`. El job `notify` y los reportes imprimen ✅ fijos aunque algo haya fallado. Por
 eso este informe lee el log de cada paso en lugar del color del check.
+
+### 4.5 Controles que en GitHub dan verde sin revisar nada
+
+Leer los logs de las corridas reales (sección 8) mostró tres controles apagados que la réplica
+local no podía ver:
+
+| Control | Qué dice el log | Por qué | Qué se hizo |
+|---|---|---|---|
+| PHPStan | `Invalid configuration: Unexpected item 'parameters › checkMissingIterableValueType'` | el job instala PHPStan 2.x y `phpstan.neon` tenía opciones de la 1.x | la 004 corrige `phpstan.neon`; en los PR #11 y #12 PHPStan analiza y no encuentra errores |
+| TruffleHog | `unable to resolve ref: no base refs succeeded for base: "main"` y `"chunks": 0, "bytes": 0` | `actions/checkout` trae un solo commit (`fetch-depth: 1`), así que la rama `main` que usa como base no existe | se corrió la misma herramienta en local sobre todo el historial, con `--no-verification`: 386 fragmentos, 853 KB, 0 secretos. Corrección propuesta en R2 |
+| Snyk | `No supported files found (SNYK-CLI-0008)` | para PHP necesita `composer.lock`, que está en `.gitignore`; tampoco hay `SNYK_TOKEN` | `composer audit` revisa las mismas dependencias y no tiene avisos. Corrección propuesta en R2 |
+
+El cambio en TruffleHog y Snyk sería en `security.yml`, que es el instrumento de evaluación del
+profesor, así que queda como recomendación. `phpstan.neon` es configuración del proyecto, y
+corregirlo hace que el pipeline revise más, no menos.
 
 ## 5. Hallazgos fuera del pipeline
 
@@ -244,6 +273,7 @@ se confirmó antes de corregirlo, y cada corrección tiene su prueba:
 | `docker/php/vhost.conf` y `Dockerfile` | `mod_headers`, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy`, `ServerTokens Prod`, `ServerSignature Off`, `TraceEnable Off`, `Options -Indexes` | H5, H6 |
 | `docker/php/gimnasio.ini` | `expose_php`, `display_errors` y `display_startup_errors` apagados; `log_errors` encendido | H2, H5 |
 | `docker/cliente/default.conf.template` | `nosniff` en los archivos estáticos del nodo cliente | H6 |
+| `phpstan.neon` | sin las dos opciones de PHPStan 1.x que la 2.x rechaza, para que el análisis estático corra en GitHub | 4.5 |
 | `views/layouts/header.php` | el mensaje se busca solo si el parámetro es texto, y se escapa | H13 |
 | `models/LocksLockerRow.php`, `Locker.php`, `LockerAssignment.php` | bloqueo de la fila del casillero al asignar y al poner mantenimiento; la violación de clave foránea se trata como cambio simultáneo | H14, H17 |
 | `models/LockerRules.php`, `LockerAssignmentRules.php` | textos en UTF-8 válido y sin bytes nulos; años desde el 1 | H15, H16 |
@@ -289,7 +319,7 @@ confirman la eliminación con `onclick`. Aun así impide:
 | # | Recomendación | Para |
 |---|---|---|
 | R1 | Pasar las eliminaciones de Miembros, Clases y Pagos a POST con token, reutilizando `CsrfToken` y `RequestGuard` | H7, H8 |
-| R2 | Arreglar el pipeline: el `grep` de `->query(` con `-e`, excluir `vendor/`, buscar llamadas exactas, ampliar el paso de credenciales (`DB_PASS`, `secret`, `token`, todo el repositorio), quitar `\|\| true` de PHPUnit y configurar `SNYK_TOKEN` | sección 4 |
+| R2 | Arreglar el pipeline: el `grep` de `->query(` con `-e`, excluir `vendor/`, buscar llamadas exactas, ampliar el paso de credenciales (`DB_PASS`, `secret`, `token`, todo el repositorio), quitar `\|\| true` de PHPUnit, `fetch-depth: 0` en el checkout de `security.yml` para que TruffleHog tenga la rama base, subir `composer.lock` y configurar `SNYK_TOKEN` | sección 4 |
 | R3 | Agregar inicio de sesión para el personal del gimnasio y roles | H9 |
 | R4 | Certificado TLS en el nodo cliente (Nginx) y `Strict-Transport-Security` | H10 |
 | R5 | Actualizar a PHP 8.3 o superior y a PostgreSQL 16 o superior | H11 |
