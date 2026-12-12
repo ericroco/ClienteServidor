@@ -8,6 +8,8 @@ server {
     location /assets/ {
         root /usr/share/nginx/html;
         expires 1h;
+        add_header X-Nodo-Cliente $server_addr always;
+        add_header X-Content-Type-Options "nosniff" always;
     }
 
     location / {
