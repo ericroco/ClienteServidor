@@ -38,6 +38,10 @@
                     </td>
                     <td><?php echo htmlspecialchars($locker['member_name'] ?? '-'); ?></td>
                     <td class="actions-cell">
+                        <?php if ($locker['state'] === 'available') : ?>
+                            <a href="/index.php?controller=locker_assignment&action=create&locker_id=<?php echo htmlspecialchars((string) $locker['id']); ?>" class="btn btn-sm btn-primary">Asignar</a>
+                        <?php endif; ?>
+                        <a href="/index.php?controller=locker_assignment&action=history&locker_id=<?php echo htmlspecialchars((string) $locker['id']); ?>" class="btn btn-sm btn-secondary">Historial</a>
                         <a href="/index.php?controller=locker&action=edit&id=<?php echo htmlspecialchars((string) $locker['id']); ?>" class="btn btn-sm btn-secondary">Editar</a>
                         <form method="POST" action="/index.php?controller=locker&action=maintenance" class="inline-form">
                             <?php require __DIR__ . '/../partials/csrf_field.php'; ?>
