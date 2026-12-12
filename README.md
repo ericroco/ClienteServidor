@@ -11,18 +11,117 @@ Aplicación web PHP que demuestra la arquitectura **Cliente-Servidor** utilizand
 
 ## 🗄️ Módulo de casilleros
 
-Este fork agrega el módulo **gestionar casilleros** (CRUD de casilleros y asignación a miembros). Es un trabajo individual de Erick Rodas (módulo del Grupo 2 en la consigna). El roadmap, las fichas y el flujo de trabajo están en [`plan.md`](plan.md), y los principios en la [constitución](.specify/memory/constitution.md).
+Este fork agrega el módulo **gestionar casilleros**: el CRUD de casilleros y su asignación a
+miembros. Es un trabajo individual de Erick Rodas (en la consigna, el módulo del Grupo 2). Respeta
+el estilo Cliente-Servidor y el MVC del repositorio, y se construyó por especificaciones de Spec
+Kit, una por Pull Request. Cada PR pasa por el pipeline DevSecOps.
 
-### Entorno local con Docker
+### Qué hace
+
+- **Casilleros** (menú «Casilleros»):
+  - lista con código, ubicación, tamaño, cuota, estado y ocupante;
+  - crear y editar con validación en el servidor;
+  - poner y quitar el mantenimiento (no se puede si está ocupado);
+  - eliminar, solo si no tiene historial;
+  - accesos «Asignar» (si está disponible) e «Historial».
+- **Asignaciones** (menú «Asignaciones»):
+  - asignar un casillero disponible a un miembro activo que no tenga otro;
+  - fecha de asignación no futura y vencimiento opcional;
+  - la lista marca las asignaciones vencidas;
+  - liberar un casillero;
+  - historial por casillero.
+- **Estado:**
+  - el estado del casillero no se guarda: lo calcula la vista `locker_overview`;
+  - la base impide dos asignaciones activas por casillero o por miembro, aunque dos personas
+    asignen a la vez.
+- **Seguridad:**
+  - consultas preparadas;
+  - `htmlspecialchars` en toda salida;
+  - lo que modifica datos va solo por POST con token CSRF;
+  - errores genéricos para el usuario;
+  - cabeceras de seguridad.
+
+### Levantar
+
+Requisitos: Docker Desktop y Git.
 
 ```bash
 cp .env.example .env
 docker compose up -d --build
 docker compose exec app composer install
-docker compose exec app vendor/bin/phpunit
 ```
 
-La aplicación queda en <http://localhost:8080>. La guía completa y la verificación del modelo de datos están en [`specs/000-base-del-trabajo/quickstart.md`](specs/000-base-del-trabajo/quickstart.md).
+La aplicación queda en <http://localhost:8080>.
+
+**Dos nodos, cliente y servidor con sus IPs:**
+
+```bash
+docker compose -f docker-compose.dos-nodos.yml up -d --build
+```
+
+Se abre en <http://localhost:8081>. La guía, con la arquitectura, las evidencias y la variante en
+dos computadoras, está en [`docs/DOS_NODOS.md`](docs/DOS_NODOS.md).
+
+Para volver a los datos de ejemplo:
+
+```bash
+docker compose down -v
+docker compose up -d
+```
+
+Si una página muestra «Ocurrió un error en el servidor», el detalle está en
+`docker compose logs app`.
+
+### Probar
+
+| Qué | Comando |
+|---|---|
+| Pruebas unitarias y de integración (PHPUnit, 116) | `docker compose exec app vendor/bin/phpunit` |
+| Recorrido completo por HTTP (29 comprobaciones) | `bash tests/e2e/recorrido_casilleros.sh http://localhost:8080` (o `:8081` para el nodo cliente) |
+| Estilo y análisis estático | `docker compose exec app vendor/bin/phpcs --standard=PSR12 config/ models/ controllers/` y `docker compose exec app vendor/bin/phpstan analyse --level=5 --memory-limit=1G config/ models/ controllers/` |
+| Los pasos del pipeline en local | ver [`docs/INFORME_SEGURIDAD.md`](docs/INFORME_SEGURIDAD.md#2-cómo-se-obtuvieron-los-resultados) |
+
+Cada spec tiene su guía de verificación manual en `specs/NNN-*/quickstart.md`.
+
+El recorrido E2E deja una asignación liberada en el historial de un casillero de ejemplo.
+
+### Desplegar
+
+- **Dos nodos:** cliente Nginx en `172.28.0.10` y servidor PHP en `172.28.0.20`, con la base en
+  una red interna ([`docs/DOS_NODOS.md`](docs/DOS_NODOS.md)).
+- **Pipeline:** al fusionar en `main`, `deploy.yml` deja el paquete de despliegue como artifact de
+  GitHub Actions.
+
+### Documentos
+
+| Documento | Contenido |
+|---|---|
+| [`plan.md`](plan.md) | roadmap, fichas de las specs, flujo de trabajo y estado |
+| [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | principios del trabajo |
+| [`specs/`](specs/) | spec, plan, tareas y guía de verificación de cada incremento (000 a 005) |
+| [`docs/DOS_NODOS.md`](docs/DOS_NODOS.md) | despliegue en dos nodos y evidencias de las IPs |
+| [`docs/INFORME_SEGURIDAD.md`](docs/INFORME_SEGURIDAD.md) | resultados del pipeline DevSecOps, hallazgos y recomendaciones |
+| [`docs/GUION_VIDEO.md`](docs/GUION_VIDEO.md) | guion del video de 5 minutos |
+
+### Archivos del módulo
+
+```text
+database/schema.sql                    tablas lockers y locker_assignments, vista locker_overview
+models/LockerRules.php                 reglas de un casillero
+models/Locker.php                      consultas de casilleros
+models/LockerAssignmentRules.php       reglas de una asignación
+models/LockerAssignment.php            consultas de asignaciones
+controllers/LockerController.php       casilleros
+controllers/LockerAssignmentController.php  asignaciones e historial
+controllers/CsrfToken.php              token CSRF por sesión
+controllers/RequestGuard.php           solo POST con token válido
+controllers/FrontController.php        rutas, 404 y 500 genéricos
+views/lockers/  views/locker_assignments/  views/partials/  views/errors/
+docker/                                imagen PHP, Apache endurecido y nodo cliente Nginx
+docker-compose.yml                     entorno de desarrollo
+docker-compose.dos-nodos.yml           despliegue en dos nodos
+tests/                                 PHPUnit y recorrido E2E
+```
 
 ## 🏗️ Arquitectura
 
