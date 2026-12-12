@@ -66,6 +66,8 @@ check "GET a eliminar se rechaza" "405" "$(fetch 'controller=locker&action=delet
 check "POST sin token se rechaza" "403" "$(curl -s -o /dev/null -w '%{http_code}' -b "$COOKIES" -X POST -d 'id=1' "$APP?controller=locker&action=delete")"
 check "una acción con script responde 404" "404" "$(fetch 'controller=member&action=%3Cscript%3Ealert(1)%3C/script%3E')"
 check "el script no se refleja" "no" "$(page_has '<script>alert(1)')"
+check "un mensaje pedido como arreglo no rompe la página" "200" "$(fetch 'controller=locker&action=index&success[]=x')"
+check "la página con el arreglo termina completa" "sí" "$(page_has '</html>')"
 
 check "crear $TEST_CODE" "success=created" "$(outcome "$(submit 'controller=locker&action=store' \
     --data-urlencode "code=$TEST_CODE" --data-urlencode 'location=Pasillo de pruebas' \

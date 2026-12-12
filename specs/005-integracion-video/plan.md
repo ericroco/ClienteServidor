@@ -36,7 +36,7 @@ asignación liberada en el historial
 
 ```text
 views/lockers/index.php               enlaces Asignar e Historial
-tests/e2e/recorrido_casilleros.sh     recorrido por HTTP con 29 comprobaciones
+tests/e2e/recorrido_casilleros.sh     recorrido por HTTP con 31 comprobaciones
 README.md                             sección del módulo: qué hace, levantar, probar, desplegar
 docs/GUION_VIDEO.md                   guion de 5 minutos
 plan.md                               estado de las specs

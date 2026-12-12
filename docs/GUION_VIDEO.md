@@ -26,7 +26,7 @@ queda para los clics y los comandos.
    docker compose -f docker-compose.dos-nodos.yml up -d --build
    ```
 
-2. Ensayo automático, que debe terminar con «29 correctas, 0 fallidas»:
+2. Ensayo automático, que debe terminar con «31 correctas, 0 fallidas»:
 
    ```bash
    bash tests/e2e/recorrido_casilleros.sh http://localhost:8081

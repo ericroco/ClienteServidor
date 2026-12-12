@@ -76,8 +76,8 @@ Si una página muestra «Ocurrió un error en el servidor», el detalle está en
 
 | Qué | Comando |
 |---|---|
-| Pruebas unitarias y de integración (PHPUnit, 116) | `docker compose exec app vendor/bin/phpunit` |
-| Recorrido completo por HTTP (29 comprobaciones) | `bash tests/e2e/recorrido_casilleros.sh http://localhost:8080` (o `:8081` para el nodo cliente) |
+| Pruebas unitarias, de integración y de concurrencia (PHPUnit, 124) | `docker compose exec app vendor/bin/phpunit` |
+| Recorrido completo por HTTP (31 comprobaciones) | `bash tests/e2e/recorrido_casilleros.sh http://localhost:8080` (o `:8081` para el nodo cliente) |
 | Estilo y análisis estático | `docker compose exec app vendor/bin/phpcs --standard=PSR12 config/ models/ controllers/` y `docker compose exec app vendor/bin/phpstan analyse --level=5 --memory-limit=1G config/ models/ controllers/` |
 | Los pasos del pipeline en local | ver [`docs/INFORME_SEGURIDAD.md`](docs/INFORME_SEGURIDAD.md#2-cómo-se-obtuvieron-los-resultados) |
 

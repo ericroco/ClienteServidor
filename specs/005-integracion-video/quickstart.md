@@ -5,7 +5,7 @@
    «Asignar».
 2. «Asignar» en A-01 abre el formulario con A-01 elegido.
 3. «Historial» en A-02 muestra la asignación activa de Juan Pérez.
-4. `bash tests/e2e/recorrido_casilleros.sh http://localhost:8080` termina con «29 correctas, 0 fallidas».
+4. `bash tests/e2e/recorrido_casilleros.sh http://localhost:8080` termina con «31 correctas, 0 fallidas».
 5. Con los dos nodos encendidos, `bash tests/e2e/recorrido_casilleros.sh http://localhost:8081`
    termina igual y muestra las IPs del pie.
 6. Seguir el README desde «Levantar» hasta «Desplegar».
