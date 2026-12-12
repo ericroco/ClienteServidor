@@ -302,7 +302,7 @@ PR, porque son el material de la 004 y del video.
 
 | Spec | Estado | PR |
 |---|---|---|
-| 000 | implementada en `feat/000-base-del-trabajo`, pendiente de PR | — |
+| 000 | implementada, en revisión | [#7](https://github.com/ericroco/ClienteServidor/pull/7) |
 | 001 | por empezar | — |
 | 002 | por empezar | — |
 | 003 | por empezar | — |

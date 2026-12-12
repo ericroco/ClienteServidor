@@ -31,4 +31,4 @@
 
 - [x] T013 Verificar Miembros, Clases y Pagos en el navegador (SC-002) y los chequeos locales del pipeline: sintaxis, credenciales en `config/`, prepared statements y salidas sin sanitizar.
 - [x] T014 Añadir la sección del entorno local a `README.md`.
-- [ ] T015 Actualizar el estado de implementación en `plan.md`, marcar estas tareas y preparar el PR.
+- [x] T015 Actualizar el estado de implementación en `plan.md`, marcar estas tareas y preparar el PR.
