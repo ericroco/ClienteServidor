@@ -244,16 +244,17 @@ infraestructura y seguridad (dos nodos y pipeline).
 
 ## 6. Issues
 
-Cada spec tiene un issue en GitHub asignado a su responsable.
+Cada spec tiene un issue en GitHub asignado a su responsable. Daniel y Ricardo se asignan sus
+issues después de aceptar la invitación de colaborador.
 
 | Spec | Responsable | Issue |
 |---|---|---|
-| 000 | Erick (`ericroco`) | pendiente |
-| 001 | Erick (`ericroco`) | pendiente |
-| 002 | Daniel (`Dacampoverde11`) | pendiente |
-| 003 | Ricardo (`ricardofel`) | pendiente |
-| 004 | Ricardo (`ricardofel`) | pendiente |
-| 005 | Daniel (`Dacampoverde11`) | pendiente |
+| 000 | Erick (`ericroco`) | [#1](https://github.com/ericroco/ClienteServidor/issues/1) |
+| 001 | Erick (`ericroco`) | [#2](https://github.com/ericroco/ClienteServidor/issues/2) |
+| 002 | Daniel (`Dacampoverde11`) | [#3](https://github.com/ericroco/ClienteServidor/issues/3) |
+| 003 | Ricardo (`ricardofel`) | [#4](https://github.com/ericroco/ClienteServidor/issues/4) |
+| 004 | Ricardo (`ricardofel`) | [#5](https://github.com/ericroco/ClienteServidor/issues/5) |
+| 005 | Daniel (`Dacampoverde11`) | [#6](https://github.com/ericroco/ClienteServidor/issues/6) |
 
 ---
 
