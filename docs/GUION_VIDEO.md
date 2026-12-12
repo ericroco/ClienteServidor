@@ -14,7 +14,7 @@ Presenta: Erick Rodas.
 | 2:10 – 3:10 | 3. Los dos nodos y sus IPs | terminal y pie de página |
 | 3:10 – 5:00 | 4. Resultados de seguridad del pipeline | GitHub Actions y `docs/INFORME_SEGURIDAD.md` |
 
-La narración suma unas 490 palabras: cerca de 4 minutos a ritmo tranquilo, y el resto del tiempo
+La narración suma unas 520 palabras: cerca de 4 minutos a ritmo tranquilo, y el resto del tiempo
 queda para los clics y los comandos.
 
 ## Antes de grabar
@@ -113,9 +113,12 @@ docker compose -f docker-compose.dos-nodos.yml exec cliente sh -c "nc -z -w 2 17
 
 > Las advertencias son falsos positivos. «Funciones peligrosas» marca `execute()`, porque contiene
 > la palabra `exec`. Las 39 salidas sin escapar están en vistas del profesor y son textos fijos o
-> identificadores numéricos; mis vistas tienen cero. Y encontré un punto ciego: el paso que busca
+> identificadores numéricos; mis vistas tienen cero. Y encontré puntos ciegos: el paso que busca
 > consultas sin preparar nunca se ejecuta, porque el patrón empieza con un guion y `grep` lo toma
-> como una opción. Snyk no corre porque el fork no tiene el token.
+> como una opción. En los logs reales, tres controles dan verde sin revisar nada: PHPStan rechazaba
+> su configuración, y lo corregí; TruffleHog revisa cero bytes porque no tiene la rama base, así
+> que lo corrí en local sobre todo el historial, sin secretos; y Snyk no tiene token ni
+> `composer.lock`.
 
 **Pantalla:** `docs/INFORME_SEGURIDAD.md`, sección 5. Opcional, en la terminal:
 
