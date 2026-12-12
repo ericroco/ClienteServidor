@@ -1,0 +1,22 @@
+# Tareas: Seguridad y pipeline (spec 004)
+
+**Entrada**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md)
+
+## Fase 1: Pruebas primero
+
+- [x] T001 [US1] [US2] `tests/FrontControllerTest.php`: acción válida, rutas inválidas, parámetros que no son texto, mensaje 404 fijo, 500 genérico con log en una línea. Rojo: 17 errores (clase inexistente).
+- [x] T002 [US2] `tests/DatabaseConnectionTest.php`: error genérico con PDO como causa. Rojo: el `die()` cortó PHPUnit mostrando host y puerto.
+
+## Fase 2: Implementación
+
+- [x] T003 [US1] [US2] `controllers/FrontController.php` y `public/index.php` con `ob_start()` y página de error.
+- [x] T004 [US2] `config/database.php`: `RuntimeException` en lugar de `die()`.
+- [x] T005 [US3] `docker/php/vhost.conf`, `Dockerfile` y `gimnasio.ini`; nosniff en el nodo cliente.
+- [x] T006 `views/errors/request_rejected.php` común a todos los errores.
+
+## Fase 3: Informe y verificación
+
+- [x] T007 [US4] Réplica de los pasos del pipeline sobre `upstream/main` y sobre esta rama.
+- [x] T008 [US4] `docs/INFORME_SEGURIDAD.md`.
+- [x] T009 Recorrer [quickstart.md](quickstart.md); PHPUnit, PHPCS y PHPStan.
+- [x] T010 Estado en `plan.md` y PR.
