@@ -267,7 +267,7 @@ PR, porque son el material de la 004 y del video.
 | 001 | implementada, en revisión | [#8](https://github.com/ericroco/ClienteServidor/pull/8) |
 | 002 | implementada, en revisión | [#9](https://github.com/ericroco/ClienteServidor/pull/9) |
 | 003 | implementada, en revisión | [#10](https://github.com/ericroco/ClienteServidor/pull/10) |
-| 004 | por empezar | — |
+| 004 | implementada, en revisión | [#11](https://github.com/ericroco/ClienteServidor/pull/11) |
 | 005 | por empezar | — |
 
 ---

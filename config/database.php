@@ -51,7 +51,7 @@ class Database {
                 PDO::ATTR_EMULATE_PREPARES => false
             ]);
         } catch (PDOException $e) {
-            die("Error de conexión al servidor de base de datos: " . $e->getMessage());
+            throw new RuntimeException('No se pudo conectar con la base de datos.', 0, $e);
         }
     }
     

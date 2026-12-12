@@ -208,4 +208,30 @@ final class LockerRulesTest extends TestCase
         $this->assertSame(['available', 'occupied', 'maintenance'], array_keys(LockerRules::STATE_LABELS));
         $this->assertSame(['small', 'medium', 'large'], array_keys(LockerRules::SIZE_LABELS));
     }
+
+    /**
+     * @dataProvider textsTheDatabaseCannotStore
+     */
+    public function testLocationAndNotesMustBeStorableText(string $text): void
+    {
+        $errors = LockerRules::validate($this->validLocker(['location' => $text, 'notes' => $text]));
+
+        $this->assertSame('Escriba el texto sin caracteres inválidos', $errors['location'] ?? null);
+        $this->assertSame('Escriba el texto sin caracteres inválidos', $errors['notes'] ?? null);
+    }
+
+    public function textsTheDatabaseCannotStore(): array
+    {
+        return [
+            'UTF-8 inválido' => ["Pasillo \xff"],
+            'byte nulo' => ["Pasillo\0 norte"],
+        ];
+    }
+
+    public function testAccentsAndSymbolsAreStorableText(): void
+    {
+        $errors = LockerRules::validate($this->validLocker(['location' => 'Vestidor ñandú #2', 'notes' => 'Llave en recepción']));
+
+        $this->assertSame([], $errors);
+    }
 }

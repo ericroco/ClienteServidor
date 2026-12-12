@@ -25,6 +25,8 @@ final class LockerRules
     public const NOTES_MAX_LENGTH = 500;
     public const MONTHLY_FEE_MAX = 1000;
 
+    public const INVALID_TEXT_MESSAGE = 'Escriba el texto sin caracteres inválidos';
+
     private const CODE_PATTERN = '/^[A-Z0-9]+(-[A-Z0-9]+)*$/';
     private const MONTHLY_FEE_PATTERN = '/^\d+(\.\d{1,2})?$/';
     private const NEGATIVE_NUMBER_PATTERN = '/^-\d+([.]\d+)?$/';
@@ -65,6 +67,11 @@ final class LockerRules
         return $assignmentCount > 0 ? 'locker_has_history' : null;
     }
 
+    public static function isStorableText(string $value): bool
+    {
+        return preg_match('//u', $value) === 1 && !str_contains($value, "\0");
+    }
+
     private static function text(array $input, string $field): string
     {
         $value = $input[$field] ?? '';
@@ -91,6 +98,9 @@ final class LockerRules
     {
         if ($location === '') {
             return 'La ubicación es obligatoria';
+        }
+        if (!self::isStorableText($location)) {
+            return self::INVALID_TEXT_MESSAGE;
         }
         if (mb_strlen($location) > self::LOCATION_MAX_LENGTH) {
             return sprintf('La ubicación admite hasta %d caracteres', self::LOCATION_MAX_LENGTH);
@@ -119,6 +129,9 @@ final class LockerRules
 
     private static function notesError(string $notes): ?string
     {
+        if (!self::isStorableText($notes)) {
+            return self::INVALID_TEXT_MESSAGE;
+        }
         if (mb_strlen($notes) > self::NOTES_MAX_LENGTH) {
             return sprintf('Las notas admiten hasta %d caracteres', self::NOTES_MAX_LENGTH);
         }

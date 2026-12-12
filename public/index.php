@@ -34,10 +34,6 @@ spl_autoload_register(function ($class) {
     }
 });
 
-// SERVIDOR: Obtiene parámetros de la petición HTTP del CLIENTE
-$controllerName = $_GET['controller'] ?? 'member';
-$action = $_GET['action'] ?? 'index';
-
 // SERVIDOR: Mapea nombres de controladores a clases
 $controllers = [
     'member' => 'MemberController',
@@ -47,36 +43,14 @@ $controllers = [
     'locker_assignment' => 'LockerAssignmentController'
 ];
 
-// SERVIDOR: Valida que el controlador existe
-if (!isset($controllers[$controllerName])) {
-    die('Controlador no encontrado');
+$frontController = new FrontController($controllers);
+
+ob_start();
+$status = $frontController->dispatch($_GET['controller'] ?? 'member', $_GET['action'] ?? 'index');
+
+if ($status !== FrontController::HANDLED) {
+    ob_end_clean();
+    http_response_code($status);
+    $rejectionMessage = FrontController::errorMessage($status);
+    require BASE_PATH . '/views/errors/request_rejected.php';
 }
-
-$controllerClass = $controllers[$controllerName];
-
-// SERVIDOR: Valida que la clase del controlador existe
-if (!class_exists($controllerClass)) {
-    die('Clase del controlador no encontrada: ' . $controllerClass);
-}
-
-// SERVIDOR: Crea instancia del controlador y ejecuta la acción
-try {
-    $controller = new $controllerClass();
-    
-    // SERVIDOR: Valida que el método existe
-    if (!method_exists($controller, $action)) {
-        die('Acción no encontrada: ' . $action);
-    }
-    
-    // SERVIDOR: Ejecuta la acción del controlador
-    // La acción puede:
-    // - Acceder a modelos (base de datos)
-    // - Generar vistas (HTML para el CLIENTE)
-    // - Redirigir al CLIENTE a otra página
-    $controller->$action();
-    
-} catch (Exception $e) {
-    // SERVIDOR: Maneja errores y envía respuesta al CLIENTE
-    die('Error del servidor: ' . $e->getMessage());
-}
-

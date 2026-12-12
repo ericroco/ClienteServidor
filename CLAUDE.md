@@ -41,6 +41,9 @@ En Git Bash sobre Windows, las rutas del contenedor pasadas como argumento neces
 - Un modelo que usa `Database` hace `require_once __DIR__ . '/../config/database.php'`: el autoload
   del router busca `config/Database.php` (con mayúscula) y en Linux no lo encuentra; en el volumen
   de Docker sobre Windows lo encuentra y carga la clase dos veces.
+- Las rutas pasan por `controllers/FrontController.php`: una acción es un método público de instancia
+  con nombre `^[a-z][A-Za-z]*$`. PHP no muestra errores (`display_errors=Off`): se leen con
+  `docker compose logs app`.
 - Sin credenciales en el código: la conexión sale de `Database::connectionSettings()`, que lee
   variables de entorno.
 - `database/schema.sql` es idempotente. Después de cambiarlo: `docker compose down -v` y
