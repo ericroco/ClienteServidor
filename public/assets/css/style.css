@@ -360,3 +360,11 @@ body {
     background-color: #fee2e2;
     color: #991b1b;
 }
+
+.row-expired {
+    background-color: #fff7ed;
+}
+
+.muted {
+    color: #6b7280;
+}
