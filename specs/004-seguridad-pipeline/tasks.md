@@ -27,3 +27,9 @@
 - [x] T012 Pruebas en rojo: `LockerConcurrencyTest` (2), textos inválidos, año 0000 y miembro borrado (7 fallas).
 - [x] T013 Correcciones: `LocksLockerRow`, `LockerRules::isStorableText`, año mínimo, violación de clave foránea como cambio simultáneo y `header.php` con `is_string`. 124 pruebas en verde.
 - [x] T014 Sección 5.1 del informe y recomendación R8.
+
+## Fase 5: Corridas en GitHub
+
+- [x] T015 Leer los logs de las 12 corridas de los PR #7 a #12: PHPStan, TruffleHog y Snyk dan verde sin revisar nada.
+- [x] T016 Corregir `phpstan.neon` para PHPStan 2.x y escanear el historial con TruffleHog en local (0 secretos).
+- [x] T017 Sección 4.5 y sección 8 del informe con las corridas reales.
