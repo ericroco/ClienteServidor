@@ -329,10 +329,38 @@ confirman la eliminación con `onclick`. Aun así impide:
 
 ## 8. Corridas en GitHub Actions
 
-| PR | Spec | `ci-cd.yml` | `security.yml` | Notas |
-|---|---|---|---|---|
-| [#7](https://github.com/ericroco/ClienteServidor/pull/7) | 000 | pendiente | pendiente | las Actions del fork están deshabilitadas hasta que el dueño las habilite |
-| [#8](https://github.com/ericroco/ClienteServidor/pull/8) | 001 | pendiente | pendiente | |
-| [#9](https://github.com/ericroco/ClienteServidor/pull/9) | 002 | pendiente | pendiente | |
-| [#10](https://github.com/ericroco/ClienteServidor/pull/10) | 003 | pendiente | pendiente | |
-| [#11](https://github.com/ericroco/ClienteServidor/pull/11) | 004 | pendiente | pendiente | |
+Las Actions del fork se habilitaron el 2026-12-12. Cada PR se cerró y se volvió a abrir para que
+corrieran `ci-cd.yml` y `security.yml`. Las cifras salen del log de cada paso, no del color del
+check (sección 4.4).
+
+| PR | Spec | `ci-cd.yml` | `security.yml` | `php -l` | PHPCS | PHPStan | Funciones peligrosas (propias) | Salidas marcadas | Esquema | PHPUnit |
+|---|---|---|---|---|---|---|---|---|---|---|
+| [#7](https://github.com/ericroco/ClienteServidor/pull/7) | 000 | [✅ 49035537145](https://github.com/ericroco/ClienteServidor/actions/runs/49035537145) | [✅ 49035537161](https://github.com/ericroco/ClienteServidor/actions/runs/49035537161) | 22, 0 errores | 272 / 9 en 10 archivos | no analiza | 755 (17) | 39 | 7 | 3 pruebas |
+| [#8](https://github.com/ericroco/ClienteServidor/pull/8) | 001 | [✅ 49035539192](https://github.com/ericroco/ClienteServidor/actions/runs/49035539192) | [✅ 49035539649](https://github.com/ericroco/ClienteServidor/actions/runs/49035539649) | 38, 0 errores | 277 / 10 en 15 archivos | no analiza | 768 (30) | 39 | 7 | 64 pruebas, 9 saltadas |
+| [#9](https://github.com/ericroco/ClienteServidor/pull/9) | 002 | [✅ 49035544279](https://github.com/ericroco/ClienteServidor/actions/runs/49035544279) | [✅ 49035544264](https://github.com/ericroco/ClienteServidor/actions/runs/49035544264) | 46, 0 errores | 280 / 11 en 18 archivos | no analiza | 778 (40) | 39 | 7 | 98 pruebas, 19 saltadas |
+| [#10](https://github.com/ericroco/ClienteServidor/pull/10) | 003 | [✅ 49035549328](https://github.com/ericroco/ClienteServidor/actions/runs/49035549328) | [✅ 49035549256](https://github.com/ericroco/ClienteServidor/actions/runs/49035549256) | 46, 0 errores | 280 / 11 en 18 archivos | no analiza | 778 (40) | 39 | 7 | 98 pruebas, 19 saltadas |
+| [#11](https://github.com/ericroco/ClienteServidor/pull/11) | 004 | [✅ 49036663626](https://github.com/ericroco/ClienteServidor/actions/runs/49036663626) | [✅ 49036663642](https://github.com/ericroco/ClienteServidor/actions/runs/49036663642) | 51, 0 errores | 277 / 11 en 20 archivos | **sin errores** | 785 (47) | 37 | 7 | 124 pruebas, 22 saltadas |
+| [#12](https://github.com/ericroco/ClienteServidor/pull/12) | 005 | [✅ 49036673842](https://github.com/ericroco/ClienteServidor/actions/runs/49036673842) | [✅ 49036673806](https://github.com/ericroco/ClienteServidor/actions/runs/49036673806) | 51, 0 errores | 277 / 11 en 20 archivos | **sin errores** | 785 (47) | 37 | 7 | 124 pruebas, 22 saltadas |
+
+Cómo leer la tabla:
+- **PHPCS:** errores / advertencias. Lo nuevo de cada spec es `MissingNamespace` y `SideEffects`
+  (sección 3).
+- **PHPStan:** en los PR #7 a #10 termina con «Invalid configuration» (sección 4.5). La primera
+  corrida del PR #11 ([49035553645](https://github.com/ericroco/ClienteServidor/actions/runs/49035553645)) también; desde el commit que corrige
+  `phpstan.neon` analiza y no encuentra errores.
+- **Funciones peligrosas:** entre paréntesis, las coincidencias fuera de `vendor/`. En las 8
+  corridas, todas son `execute(`.
+- **Esquema:** tablas y vistas que encuentra el job `database-tests` después de cargar
+  `database/schema.sql`.
+- **PHPUnit:** las saltadas son las de integración y concurrencia, porque el job de pruebas no
+  tiene base de datos. En local, con la base, pasan las 124.
+- **En las 12 corridas de `security.yml`:**
+  - el paso de credenciales no encuentra nada;
+  - `composer audit` no tiene avisos;
+  - Snyk responde «No supported files found»;
+  - TruffleHog revisa 0 bytes (sección 4.5).
+- **El paso de prepared statements** termina con `grep: invalid option -- '>'` en todas las
+  corridas (sección 4.1).
+
+Los commits posteriores solo cambian documentos. Sus corridas también terminan en verde, y se
+comprobó con `gh pr checks` antes de fusionar.
