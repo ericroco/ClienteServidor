@@ -15,6 +15,7 @@
                 <a href="/index.php?controller=member&action=index" class="nav-link">Miembros</a>
                 <a href="/index.php?controller=class&action=index" class="nav-link">Clases</a>
                 <a href="/index.php?controller=payment&action=index" class="nav-link">Pagos</a>
+                <a href="/index.php?controller=locker&action=index" class="nav-link">Casilleros</a>
             </nav>
         </div>
     </header>
@@ -27,7 +28,9 @@
                 $messages = [
                     'created' => 'Registro creado exitosamente',
                     'updated' => 'Registro actualizado exitosamente',
-                    'deleted' => 'Registro eliminado exitosamente'
+                    'deleted' => 'Registro eliminado exitosamente',
+                    'maintenance_on' => 'Casillero puesto en mantenimiento',
+                    'maintenance_off' => 'Casillero disponible de nuevo'
                 ];
                 echo $messages[$_GET['success']] ?? 'Operación exitosa';
                 ?>
@@ -39,7 +42,9 @@
                 <?php
                 $messages = [
                     'not_found' => 'Registro no encontrado',
-                    'delete_failed' => 'Error al eliminar el registro'
+                    'delete_failed' => 'Error al eliminar el registro',
+                    'locker_occupied' => 'El casillero está ocupado: libérelo antes de ponerlo en mantenimiento',
+                    'locker_has_history' => 'El casillero tiene asignaciones registradas y no se puede eliminar. Póngalo en mantenimiento si ya no se usa.'
                 ];
                 echo $messages[$_GET['error']] ?? 'Ha ocurrido un error';
                 ?>

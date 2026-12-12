@@ -42,7 +42,8 @@ $action = $_GET['action'] ?? 'index';
 $controllers = [
     'member' => 'MemberController',
     'class' => 'ClassController',
-    'payment' => 'PaymentController'
+    'payment' => 'PaymentController',
+    'locker' => 'LockerController'
 ];
 
 // SERVIDOR: Valida que el controlador existe
