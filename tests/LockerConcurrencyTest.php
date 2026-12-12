@@ -29,7 +29,9 @@ final class LockerConcurrencyTest extends TestCase
     {
         $this->holder = $this->connect();
         $this->contender = $this->connect();
-        $this->contender->exec("SET lock_timeout = '" . self::LOCK_WAIT_LIMIT . "'");
+        $this->contender
+            ->prepare("SELECT set_config('lock_timeout', :limit, false)")
+            ->execute(['limit' => self::LOCK_WAIT_LIMIT]);
 
         $suffix = strtoupper(bin2hex(random_bytes(3)));
         $locker = $this->holder->prepare(
