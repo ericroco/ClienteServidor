@@ -264,9 +264,9 @@ PR, porque son el material de la 004 y del video.
 | Spec | Estado | PR |
 |---|---|---|
 | 000 | implementada, en revisión | [#7](https://github.com/ericroco/ClienteServidor/pull/7) |
-| 001 | por empezar | — |
-| 002 | por empezar | — |
-| 003 | por empezar | — |
+| 001 | implementada, en revisión | [#8](https://github.com/ericroco/ClienteServidor/pull/8) |
+| 002 | implementada, en revisión | [#9](https://github.com/ericroco/ClienteServidor/pull/9) |
+| 003 | implementada, en revisión | [#10](https://github.com/ericroco/ClienteServidor/pull/10) |
 | 004 | por empezar | — |
 | 005 | por empezar | — |
 
