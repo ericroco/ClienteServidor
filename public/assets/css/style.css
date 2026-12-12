@@ -333,3 +333,30 @@ body {
     }
 }
 
+
+.inline-form {
+    display: inline;
+}
+
+.actions-cell .inline-form .btn {
+    margin-right: 0.5rem;
+}
+
+.btn-warning {
+    background-color: #f59e0b;
+    color: white;
+}
+
+.btn-warning:hover {
+    background-color: #d97706;
+}
+
+.badge-info {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.badge-danger {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
