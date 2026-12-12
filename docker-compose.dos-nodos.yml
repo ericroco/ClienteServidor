@@ -1,0 +1,73 @@
+name: gimnasio-dos-nodos
+
+services:
+  db:
+    image: postgres:14
+    environment:
+      POSTGRES_DB: ${DB_NAME:-gimnasio_db}
+      POSTGRES_USER: ${DB_USER:?Falta DB_USER. Copia .env.example a .env}
+      POSTGRES_PASSWORD: ${DB_PASS:?Falta DB_PASS. Copia .env.example a .env}
+      PGUSER: ${DB_USER}
+      PGDATABASE: ${DB_NAME:-gimnasio_db}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      red-datos:
+        ipv4_address: 172.29.0.30
+
+  servidor:
+    build: ./docker/php
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-gimnasio_db}
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+      SHOW_NODE_INFO: "true"
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      red-nodos:
+        ipv4_address: 172.28.0.20
+      red-datos:
+        ipv4_address: 172.29.0.20
+
+  cliente:
+    image: nginx:1.27-alpine
+    environment:
+      SERVIDOR_URL: ${SERVIDOR_URL:-http://172.28.0.20}
+    ports:
+      - "${CLIENTE_PORT:-8081}:80"
+    volumes:
+      - ./docker/cliente/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./public/assets:/usr/share/nginx/html/assets:ro
+    depends_on:
+      - servidor
+    networks:
+      red-nodos:
+        ipv4_address: 172.28.0.10
+
+networks:
+  red-nodos:
+    name: gimnasio-red-nodos
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+  red-datos:
+    name: gimnasio-red-datos
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.29.0.0/24
+
+volumes:
+  db-data:

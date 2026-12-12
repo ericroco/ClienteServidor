@@ -28,6 +28,7 @@ services:
       DB_NAME: ${DB_NAME:-gimnasio_db}
       DB_USER: ${DB_USER}
       DB_PASS: ${DB_PASS}
+      SHOW_NODE_INFO: ${SHOW_NODE_INFO:-false}
     volumes:
       - ./:/var/www/html
     depends_on:
