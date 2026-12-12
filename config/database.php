@@ -18,15 +18,34 @@ class Database {
     private const DB_USER = 'xavicrip';  // Usuario actual (cambiar si es necesario)
     private const DB_PASS = '';           // Sin contraseña para usuario local
     private const DB_PORT = '5432';
-    
+
+    public static function connectionSettings(): array
+    {
+        return [
+            'host' => self::readEnvironment('DB_HOST', self::DB_HOST),
+            'port' => self::readEnvironment('DB_PORT', self::DB_PORT),
+            'name' => self::readEnvironment('DB_NAME', self::DB_NAME),
+            'user' => self::readEnvironment('DB_USER', self::DB_USER),
+            'pass' => self::readEnvironment('DB_PASS', self::DB_PASS),
+        ];
+    }
+
+    private static function readEnvironment(string $variable, string $default): string
+    {
+        $value = getenv($variable);
+
+        return ($value === false || $value === '') ? $default : $value;
+    }
+
     /**
      * Constructor privado para implementar patrón Singleton
      * Solo permite una conexión a la base de datos
      */
     private function __construct() {
         try {
-            $dsn = "pgsql:host=" . self::DB_HOST . ";port=" . self::DB_PORT . ";dbname=" . self::DB_NAME;
-            $this->connection = new PDO($dsn, self::DB_USER, self::DB_PASS, [
+            $settings = self::connectionSettings();
+            $dsn = "pgsql:host=" . $settings['host'] . ";port=" . $settings['port'] . ";dbname=" . $settings['name'];
+            $this->connection = new PDO($dsn, $settings['user'], $settings['pass'], [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => false

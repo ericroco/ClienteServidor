@@ -69,3 +69,73 @@ INSERT INTO classes (name, instructor, schedule_time, schedule_days, capacity, d
     ('Pilates', 'Laura Sánchez', '10:00:00', 'Lunes, Miércoles, Viernes', 18, 'Clase de pilates para fortalecimiento')
 ON CONFLICT DO NOTHING;
 
+CREATE TABLE IF NOT EXISTS lockers (
+    id SERIAL PRIMARY KEY,
+    code VARCHAR(10) NOT NULL UNIQUE,
+    location VARCHAR(50) NOT NULL,
+    size VARCHAR(10) NOT NULL DEFAULT 'medium' CHECK (size IN ('small', 'medium', 'large')),
+    monthly_fee DECIMAL(10, 2) NOT NULL DEFAULT 0 CHECK (monthly_fee >= 0),
+    under_maintenance BOOLEAN NOT NULL DEFAULT FALSE,
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS locker_assignments (
+    id SERIAL PRIMARY KEY,
+    locker_id INTEGER NOT NULL REFERENCES lockers(id) ON DELETE RESTRICT,
+    member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+    assigned_on DATE NOT NULL DEFAULT CURRENT_DATE,
+    expires_on DATE,
+    released_on DATE,
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT locker_assignments_expiry_after_start CHECK (expires_on IS NULL OR expires_on >= assigned_on),
+    CONSTRAINT locker_assignments_release_after_start CHECK (released_on IS NULL OR released_on >= assigned_on)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS locker_assignments_one_active_per_locker
+    ON locker_assignments (locker_id) WHERE released_on IS NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS locker_assignments_one_active_per_member
+    ON locker_assignments (member_id) WHERE released_on IS NULL;
+
+CREATE OR REPLACE VIEW locker_overview AS
+SELECT
+    l.id,
+    l.code,
+    l.location,
+    l.size,
+    l.monthly_fee,
+    l.under_maintenance,
+    l.notes,
+    l.created_at,
+    a.id AS assignment_id,
+    a.member_id,
+    m.name AS member_name,
+    a.assigned_on,
+    a.expires_on,
+    CASE
+        WHEN l.under_maintenance THEN 'maintenance'
+        WHEN a.id IS NOT NULL THEN 'occupied'
+        ELSE 'available'
+    END AS state
+FROM lockers l
+LEFT JOIN locker_assignments a ON a.locker_id = l.id AND a.released_on IS NULL
+LEFT JOIN members m ON m.id = a.member_id;
+
+INSERT INTO lockers (code, location, size, monthly_fee, under_maintenance) VALUES
+    ('A-01', 'Vestidor hombres', 'medium', 5.00, FALSE),
+    ('A-02', 'Vestidor hombres', 'medium', 5.00, FALSE),
+    ('A-03', 'Vestidor hombres', 'large', 8.00, FALSE),
+    ('B-01', 'Vestidor mujeres', 'medium', 5.00, FALSE),
+    ('B-02', 'Vestidor mujeres', 'small', 3.00, TRUE),
+    ('B-03', 'Vestidor mujeres', 'large', 8.00, FALSE)
+ON CONFLICT (code) DO NOTHING;
+
+INSERT INTO locker_assignments (locker_id, member_id, assigned_on, expires_on)
+SELECT l.id, m.id, DATE '2026-12-01', DATE '2027-03-01'
+FROM lockers l
+JOIN members m ON m.email = 'juan.perez@email.com'
+WHERE l.code = 'A-02'
+ON CONFLICT DO NOTHING;
+
