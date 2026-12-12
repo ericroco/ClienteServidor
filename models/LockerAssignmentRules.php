@@ -5,6 +5,8 @@ final class LockerAssignmentRules
     public const NOTES_MAX_LENGTH = 500;
     public const DATE_FORMAT = 'Y-m-d';
 
+    private const FIRST_VALID_YEAR = 1;
+
     private const FIELDS = ['locker_id', 'member_id', 'assigned_on', 'expires_on', 'notes'];
 
     public static function normalize(array $input): array
@@ -57,7 +59,11 @@ final class LockerAssignmentRules
     {
         $date = DateTimeImmutable::createFromFormat('!' . self::DATE_FORMAT, $value);
 
-        return $date !== false && $date->format(self::DATE_FORMAT) === $value ? $date : null;
+        if ($date === false || $date->format(self::DATE_FORMAT) !== $value) {
+            return null;
+        }
+
+        return (int) $date->format('Y') >= self::FIRST_VALID_YEAR ? $date : null;
     }
 
     private static function lockerError(string $lockerId, ?array $locker): ?string
@@ -125,6 +131,9 @@ final class LockerAssignmentRules
 
     private static function notesError(string $notes): ?string
     {
+        if (!LockerRules::isStorableText($notes)) {
+            return LockerRules::INVALID_TEXT_MESSAGE;
+        }
         if (mb_strlen($notes) > self::NOTES_MAX_LENGTH) {
             return sprintf('Las notas admiten hasta %d caracteres', self::NOTES_MAX_LENGTH);
         }
