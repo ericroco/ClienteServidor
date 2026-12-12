@@ -9,9 +9,9 @@ Aplicación web PHP que demuestra la arquitectura **Cliente-Servidor** utilizand
 
 **Incluye pipeline completo de DevSecOps con GitHub Actions** para garantizar calidad de código, seguridad y despliegue automatizado.
 
-## 🗄️ Grupo 2: módulo de casilleros
+## 🗄️ Módulo de casilleros
 
-Este fork agrega el módulo **gestionar casilleros** (CRUD de casilleros y asignación a miembros). El roadmap, las fichas, el reparto y el flujo de trabajo están en [`plan.md`](plan.md), y los principios en la [constitución](.specify/memory/constitution.md).
+Este fork agrega el módulo **gestionar casilleros** (CRUD de casilleros y asignación a miembros). Es un trabajo individual de Erick Rodas (módulo del Grupo 2 en la consigna). El roadmap, las fichas y el flujo de trabajo están en [`plan.md`](plan.md), y los principios en la [constitución](.specify/memory/constitution.md).
 
 ### Entorno local con Docker
 

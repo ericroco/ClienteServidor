@@ -1,4 +1,4 @@
-# Implementation Plan: Base del trabajo del Grupo 2
+# Implementation Plan: Base del trabajo
 
 **Branch**: `feat/000-base-del-trabajo` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
@@ -6,9 +6,9 @@
 
 ## Summary
 
-Dejar el repositorio listo para que Daniel (002) y Ricardo (003) arranquen hoy mismo:
+Dejar el repositorio listo para trabajar por specs:
 
-- Spec Kit 1.4.8 con la constitución, el roadmap del grupo (`plan.md` en la raíz) y la plantilla de
+- Spec Kit 1.4.8 con la constitución, el roadmap (`plan.md` en la raíz) y la plantilla de
   PR.
 - Un entorno local con Docker Compose: servicio `app` (PHP 8.1 con Apache, raíz web en `public/`)
   y servicio `db` (PostgreSQL 14) en una red interna, sin publicar el puerto de la base.
@@ -44,7 +44,7 @@ contando la descarga de imágenes.
   falla (sin `continue-on-error`) si encuentra en `config/` una línea con `password ... = '...'`.
 - Sin comentarios en el código nuevo. Las explicaciones van en estos documentos.
 
-**Scale/Scope**: 3 integrantes; 6 casilleros y 1 asignación de ejemplo.
+**Scale/Scope**: 1 desarrollador; 6 casilleros y 1 asignación de ejemplo.
 
 ## Constitution Check
 
@@ -84,7 +84,7 @@ esquema de la base de datos y la vista `locker_overview`, descritos en `data-mod
 ```text
 .specify/                         Spec Kit 1.4.8 y constitución
 .claude/skills/speckit-*/         comandos /speckit-* para Claude Code
-plan.md                           roadmap del grupo: fichas, reparto, flujo y estado
+plan.md                           roadmap: fichas, flujo y estado
 CLAUDE.md                         contexto del repositorio para agentes
 .github/pull_request_template.md  plantilla de PR
 docker-compose.yml                servicios app y db

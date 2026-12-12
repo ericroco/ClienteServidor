@@ -1,6 +1,7 @@
-# Constitución del Sistema de Gestión de Gimnasio · Módulo de Casilleros (Grupo 2)
+# Constitución del Sistema de Gestión de Gimnasio · Módulo de Casilleros
 
-Principios no negociables que cumplen todas las specs del Grupo 2, sus planes y su código. Fuente:
+Principios no negociables que cumplen todas las specs del módulo de casilleros (trabajo individual de
+Erick Rodas; módulo del Grupo 2 en la consigna), sus planes y su código. Fuente:
 la consigna del profesor (módulo «gestionar casilleros» sin romper el estilo Cliente-Servidor,
 cada incremento por el pipeline DevSecOps), `GUIA_ESTUDIANTE.md`, `DESPLIEGUE_DOS_NODOS.md`,
 `DEVSECOPS.md` y el roadmap de `plan.md`.
@@ -87,7 +88,7 @@ Razón: menos piezas que explicar en cinco minutos de video.
 
 - **Stack:** PHP 8.1 con Apache, PostgreSQL 14, PHPUnit 9, PHP_CodeSniffer con PSR-12 y PHPStan
   nivel 5. Son las versiones y herramientas del pipeline del profesor.
-- **Entorno local:** Docker Compose (spec 000), para que los tres integrantes trabajen igual sin
+- **Entorno local:** Docker Compose (spec 000), para trabajar igual en cualquier máquina sin
   instalar PHP ni PostgreSQL.
 - **Calidad del código nuevo:** cumple PSR-12 (`.phpcs.xml`) y pasa PHPStan nivel 5
   (`phpstan.neon`).
@@ -99,17 +100,20 @@ Razón: menos piezas que explicar en cinco minutos de video.
 
 - Cada spec recorre el ciclo de Spec Kit de la sección 1 de `plan.md`.
 - Una rama `feat/NNN-descripcion` por spec, commits en español, un PR por spec con la plantilla
-  `.github/pull_request_template.md`, revisión de otra persona del grupo y a `main` solo por PR
-  (sección 7 de `plan.md`).
+  `.github/pull_request_template.md`, autorrevisión con esa plantilla y a `main` solo por PR
+  (sección 6 de `plan.md`).
 - Cada PR actualiza el estado de implementación de `plan.md`.
 
 ## Governance
 
 - Esta constitución manda sobre `plan.md`, las specs y sus planes. Si hay conflicto, gana la
   constitución.
-- Se enmienda solo con un PR de documentación revisado por otra persona del grupo, con versión
+- Se enmienda solo con un PR de documentación, con versión
   semántica: MAYOR si se quita o redefine un principio, MENOR si se añade uno o se amplía una
   sección, PARCHE si solo se aclara la redacción.
-- Cada revisión de PR comprueba que el cambio cumple los principios I a VI.
+- La autorrevisión de cada PR comprueba que el cambio cumple los principios I a VI.
+- Historial: 1.0.0 (2026-12-12) trabajo en grupo con revisión cruzada; 1.1.0 (2026-12-12) el
+  trabajo pasa a ser individual y la revisión cruzada se reemplaza por la autorrevisión con la
+  plantilla de PR.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-12 | **Last Amended**: 2026-12-12
+**Version**: 1.1.0 | **Ratified**: 2026-12-12 | **Last Amended**: 2026-12-12

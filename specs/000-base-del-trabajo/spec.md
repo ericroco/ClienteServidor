@@ -1,4 +1,4 @@
-# Feature Specification: Base del trabajo del Grupo 2
+# Feature Specification: Base del trabajo
 
 **Feature Branch**: `feat/000-base-del-trabajo`
 
@@ -6,22 +6,22 @@
 
 **Status**: Draft
 
-**Input**: User description: "Spec 000 (Erick): dejar listo lo que desbloquea a Daniel y Ricardo. Spec Kit y constitución, roadmap con fichas y reparto, plantilla de PR, entorno local igual para los tres, configuración de la base de datos sin credenciales en el código, modelo de datos de casilleros y asignaciones acordado y cargado, y pruebas automáticas listas para usarse."
+**Input**: User description: "Spec 000 (Erick): dejar listo el repositorio para trabajar por specs. Spec Kit y constitución, roadmap con fichas, plantilla de PR, entorno local igual para los tres, configuración de la base de datos sin credenciales en el código, modelo de datos de casilleros y asignaciones acordado y cargado, y pruebas automáticas listas para usarse."
 
 ## Clarifications
 
 ### Session 2026-12-12
 
 - Q: ¿Qué alcance tiene el módulo de casilleros? → A: CRUD de casilleros más asignación de casilleros a miembros, con reglas de negocio.
-- Q: ¿Dónde vive el repositorio del grupo? → A: fork en la cuenta de Erick (`ericroco/ClienteServidor`), con Daniel y Ricardo como colaboradores.
+- Q: ¿Es un trabajo en grupo o individual? → A: individual; todas las specs son de Erick Rodas.
+- Q: ¿Dónde vive el repositorio? → A: fork en la cuenta de Erick (`ericroco/ClienteServidor`).
 - Q: ¿Cómo se trabaja? → A: con Spec Kit, como en el proyecto PMBOK: una spec por incremento, una rama y un PR por spec.
-- Q: ¿Quién hace la 000? → A: Erick, para desbloquear a Daniel y a Ricardo el mismo día.
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Levantar la aplicación igual en las tres máquinas (Priority: P1)
+### User Story 1 - Levantar la aplicación igual en cualquier máquina (Priority: P1)
 
-Cada integrante levanta la aplicación del gimnasio con su base de datos en su propia máquina, con
+El desarrollador levanta la aplicación del gimnasio con su base de datos en su máquina, con
 un solo comando, sin instalar el lenguaje ni el motor de base de datos, y la usa desde su navegador.
 
 **Why this priority**: sin un entorno común nadie puede empezar 001, 002 ni 003, y cada uno
@@ -33,7 +33,7 @@ abrir Miembros, Clases y Pagos en el navegador.
 **Acceptance Scenarios**:
 
 1. **Given** el repositorio clonado y el archivo de variables locales creado desde el ejemplo,
-   **When** el integrante ejecuta el comando de arranque, **Then** la aplicación responde en el
+   **When** el desarrollador ejecuta el comando de arranque, **Then** la aplicación responde en el
    navegador y muestra los miembros de ejemplo.
 2. **Given** el entorno en marcha por primera vez, **When** se consulta la base de datos, **Then**
    tiene todas las tablas del esquema y los datos de ejemplo, sin pasos manuales.
@@ -93,19 +93,19 @@ presentes y que, si faltan, usa los valores actuales del repositorio.
 
 ### User Story 4 - Saber qué hace cada uno y cómo se entrega (Priority: P2)
 
-Cada integrante encuentra en el repositorio la constitución, el roadmap con las fichas de las specs
-000 a 005, el reparto, las dependencias, el orden de trabajo, el flujo de ramas y PR, y la
+El desarrollador encuentra en el repositorio la constitución, el roadmap con las fichas de las specs
+000 a 005, las dependencias, el orden de trabajo, el flujo de ramas y PR, y la
 plantilla de PR.
 
 **Why this priority**: evita trabajo duplicado y conflictos, pero no bloquea a nadie que ya sepa su
 spec.
 
-**Independent Test**: leer `plan.md` y responder, para cada integrante, qué specs tiene, de qué
+**Independent Test**: leer `plan.md` y responder, para cada spec, qué incluye, de qué
 dependen y cómo se entregan.
 
 **Acceptance Scenarios**:
 
-1. **Given** el roadmap, **When** un integrante busca su nombre, **Then** encuentra sus specs con
+1. **Given** el roadmap, **When** se busca una spec, **Then** se encuentra su ficha con
    objetivo, alcance, criterios de aceptación, dependencias y tamaño.
 2. **Given** un PR nuevo, **When** se abre en GitHub, **Then** aparece la plantilla con el enlace al
    issue, los criterios y las comprobaciones del pipeline.
@@ -114,7 +114,7 @@ dependen y cómo se entregan.
 
 ### User Story 5 - Pruebas automáticas listas (Priority: P3)
 
-Cada integrante escribe pruebas de las reglas del servidor y las ejecuta en el entorno local, y el
+El desarrollador escribe pruebas de las reglas del servidor y las ejecuta en el entorno local, y el
 pipeline las ejecuta en cada PR.
 
 **Why this priority**: la constitución pide pruebas primero en 001 y 002; aquí solo se deja la base
@@ -134,7 +134,7 @@ en verde.
 
 - El esquema se ejecuta dos veces sobre la misma base (como hace el pipeline): no falla ni duplica
   datos de ejemplo.
-- Un integrante ya tiene la base local creada con un esquema anterior: el esquema no se recarga
+- Ya existe una base local creada con un esquema anterior: el esquema no se recarga
   solo; `quickstart.md` indica cómo recrearla.
 - El puerto local de la aplicación está ocupado: se puede cambiar con una variable, sin editar
   archivos versionados.
@@ -179,7 +179,7 @@ en verde.
 - **FR-014**: El repositorio MUST incluir un conjunto de pruebas automáticas ejecutable en el
   entorno local y por el pipeline, con al menos una prueba de la configuración por entorno.
 - **FR-015**: El repositorio MUST incluir la constitución, el roadmap (`plan.md`) con fichas,
-  reparto, dependencias, orden y flujo de trabajo, y la plantilla de PR.
+  dependencias, orden y flujo de trabajo, y la plantilla de PR.
 - **FR-016**: Los módulos existentes (Miembros, Clases y Pagos) MUST seguir funcionando igual.
 
 ### Key Entities
@@ -197,7 +197,7 @@ en verde.
 
 ### Measurable Outcomes
 
-- **SC-001**: Un integrante con el repositorio clonado tiene la aplicación funcionando en menos de
+- **SC-001**: Con el repositorio clonado, el desarrollador tiene la aplicación funcionando en menos de
   10 minutos siguiendo `quickstart.md`, sin instalar nada aparte de Docker.
 - **SC-002**: Las tres pantallas existentes (Miembros, Clases y Pagos) cargan sin errores en el
   entorno local.
@@ -210,7 +210,7 @@ en verde.
 
 ## Assumptions
 
-- Los tres integrantes tienen Docker Desktop instalado.
+- La máquina de trabajo tiene Docker Desktop instalado.
 - Se usan las versiones del pipeline del profesor aunque ya no tengan soporte de seguridad. El
   riesgo se documenta para el informe de la spec 004 y no se actualiza en esta spec.
 - Un miembro tiene como máximo un casillero activo. Es un supuesto razonable para un gimnasio y la

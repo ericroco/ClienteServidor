@@ -1,7 +1,7 @@
 # Data Model: módulo de casilleros
 
-Contrato de datos entre la 000 y las specs 001 (CRUD de casilleros, Erick) y 002 (asignación a
-miembros, Daniel). Está en `database/schema.sql`. Si una spec necesita cambiarlo, lo cambia en su PR
+Contrato de datos entre la 000 y las specs 001 (CRUD de casilleros) y 002 (asignación a
+miembros). Está en `database/schema.sql`. Si una spec necesita cambiarlo, lo cambia en su PR
 y lo anota aquí.
 
 ## Tabla `lockers` (casilleros)

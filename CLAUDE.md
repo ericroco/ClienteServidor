@@ -4,14 +4,14 @@ Contexto del repositorio para agentes.
 
 ## Qué es
 
-Fork del Grupo 2 del sistema de gimnasio del profesor: PHP 8.1 sin framework, patrón MVC y
-PostgreSQL 14, con estilo Cliente-Servidor. El grupo agrega el módulo de casilleros con specs de
+Fork individual de Erick Rodas del sistema de gimnasio del profesor: PHP 8.1 sin framework,
+patrón MVC y PostgreSQL 14, con estilo Cliente-Servidor. Agrega el módulo de casilleros con specs de
 Spec Kit, una por Pull Request, y cada PR pasa por el pipeline DevSecOps (`.github/workflows/`).
 
 ## Antes de tocar nada
 
 - Constitución (manda sobre todo): `.specify/memory/constitution.md`.
-- Roadmap, fichas, reparto, flujo de trabajo y estado: `plan.md`.
+- Roadmap, fichas, flujo de trabajo y estado: `plan.md`.
 - Modelo de datos del módulo: `specs/000-base-del-trabajo/data-model.md`.
 - Patrón para un módulo nuevo: `GUIA_ESTUDIANTE.md`.
 

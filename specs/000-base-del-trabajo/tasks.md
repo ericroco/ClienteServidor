@@ -1,13 +1,13 @@
-# Tareas: Base del trabajo del Grupo 2 (spec 000)
+# Tareas: Base del trabajo (spec 000)
 
 **Entrada**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md),
 [data-model.md](data-model.md) · **Pruebas primero** (constitución, principio IV).
 
-## Fase 1: Spec Kit y documentos del grupo (US4)
+## Fase 1: Spec Kit y documentos del trabajo (US4)
 
 - [x] T001 Instalar Spec Kit 1.4.8 en la rama `feat/000-base-del-trabajo` con `specify init --here --force --non-interactive --integration claude --script py`.
 - [x] T002 Ratificar la constitución 1.0.0 en `.specify/memory/constitution.md`.
-- [x] T003 [P] [US4] Escribir el roadmap del grupo en `plan.md`: ciclo por spec, preparación, fichas 000 a 005, reparto, dependencias, olas, flujo de trabajo, pipeline y estado de implementación.
+- [x] T003 [P] [US4] Escribir el roadmap en `plan.md`: ciclo por spec, preparación, fichas 000 a 005, dependencias, orden, flujo de trabajo, pipeline y estado de implementación.
 - [x] T004 [P] [US4] Crear `.github/pull_request_template.md`.
 - [x] T005 [P] [US4] Crear `CLAUDE.md` con el contexto del repositorio para agentes.
 

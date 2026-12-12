@@ -31,5 +31,5 @@ Copiar los criterios de la ficha de la spec (sección 4 de `plan.md`) y marcarlo
 - [ ] No hay credenciales ni secretos en el código
 - [ ] Ningún check de GitHub Actions falla por este cambio (`gh pr checks <número>`)
 - [ ] Si cambia `database/schema.sql`: es idempotente y `specs/000-base-del-trabajo/data-model.md` está actualizado
-- [ ] El estado de implementación de `plan.md` (sección 9) está actualizado
-- [ ] Revisado por otra persona del grupo
+- [ ] El estado de implementación de `plan.md` (sección 8) está actualizado
+- [ ] Autorrevisión hecha: leí el diff completo de `main...rama` antes de fusionar

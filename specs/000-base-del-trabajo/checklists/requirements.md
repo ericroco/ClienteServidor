@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Base del trabajo del Grupo 2
+# Specification Quality Checklist: Base del trabajo
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 
@@ -33,7 +33,7 @@
 
 ## Notes
 
-- Es una spec de base: sus «usuarios» son los integrantes del grupo. Las únicas herramientas que se
+- Es una spec de base: su «usuario» es el desarrollador del módulo. Las únicas herramientas que se
   nombran (Docker y PHPUnit) aparecen como supuestos o como nombres de archivo del repositorio, no
   como requisitos.
 - Las decisiones abiertas se resolvieron con el usuario el 2026-12-12 (sección Clarifications), así

@@ -1,4 +1,4 @@
-# Research: Base del trabajo del Grupo 2
+# Research: Base del trabajo
 
 Decisiones técnicas de la spec 000, con su razón y las alternativas descartadas.
 
@@ -6,12 +6,12 @@ Decisiones técnicas de la spec 000, con su razón y las alternativas descartada
 
 - **Decision:** Docker Compose con las imágenes oficiales `php:8.1-apache` y `postgres:14`.
 - **Rationale:** son las mismas versiones que usa el pipeline (`setup-php` 8.1 y el servicio
-  `postgres:14`), así que lo que funciona en local funciona en el PR. Los tres integrantes trabajan
+  `postgres:14`), así que lo que funciona en local funciona en el PR. Se trabaja
   igual en Windows, macOS o Linux sin instalar PHP ni PostgreSQL.
 - **Alternatives considered:**
   - XAMPP (`INSTALACION_WINDOWS.md`): versiones distintas a las del pipeline y solo cómodo en
     Windows.
-  - Instalación nativa: tres sistemas operativos, tres formas de instalar.
+  - Instalación nativa: una forma de instalar distinta por sistema operativo.
 
 ## R2. Apache con la raíz web en `public/`
 
