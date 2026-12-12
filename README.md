@@ -1,13 +1,28 @@
 # Sistema de Gestión de Gimnasio - Arquitectura Cliente-Servidor con MVC
 
-[![CI/CD Pipeline](https://github.com/USERNAME/REPO/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/USERNAME/REPO/actions/workflows/ci-cd.yml)
-[![Security Scan](https://github.com/USERNAME/REPO/actions/workflows/security.yml/badge.svg)](https://github.com/USERNAME/REPO/actions/workflows/security.yml)
+[![CI/CD Pipeline](https://github.com/ericroco/ClienteServidor/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/ericroco/ClienteServidor/actions/workflows/ci-cd.yml)
+[![Security Scan](https://github.com/ericroco/ClienteServidor/actions/workflows/security.yml/badge.svg)](https://github.com/ericroco/ClienteServidor/actions/workflows/security.yml)
 
 ## 📋 Descripción
 
 Aplicación web PHP que demuestra la arquitectura **Cliente-Servidor** utilizando el patrón **MVC** (Modelo-Vista-Controlador). El sistema permite gestionar miembros, clases y pagos de un gimnasio.
 
 **Incluye pipeline completo de DevSecOps con GitHub Actions** para garantizar calidad de código, seguridad y despliegue automatizado.
+
+## 🗄️ Grupo 2: módulo de casilleros
+
+Este fork agrega el módulo **gestionar casilleros** (CRUD de casilleros y asignación a miembros). El roadmap, las fichas, el reparto y el flujo de trabajo están en [`plan.md`](plan.md), y los principios en la [constitución](.specify/memory/constitution.md).
+
+### Entorno local con Docker
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+docker compose exec app composer install
+docker compose exec app vendor/bin/phpunit
+```
+
+La aplicación queda en <http://localhost:8080>. La guía completa y la verificación del modelo de datos están en [`specs/000-base-del-trabajo/quickstart.md`](specs/000-base-del-trabajo/quickstart.md).
 
 ## 🏗️ Arquitectura
 
