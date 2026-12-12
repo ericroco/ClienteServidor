@@ -162,4 +162,11 @@ final class LockerAssignmentModelTest extends DatabaseTestCase
     {
         $this->assertNull($this->assignments->find(999999));
     }
+
+    public function testCreateReturnsNullWhenTheMemberNoLongerExists(): void
+    {
+        $lockerId = $this->insertLocker('T-FK');
+
+        $this->assertNull($this->assignments->create($this->newAssignment($lockerId, 2000000000)));
+    }
 }
