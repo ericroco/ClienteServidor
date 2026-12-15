@@ -300,7 +300,7 @@ PR, porque son el material de la 004 y del video.
 | 008 | fusionada | [#15](https://github.com/ericroco/ClienteServidor/pull/15) |
 | 009 | fusionada | [#16](https://github.com/ericroco/ClienteServidor/pull/16) |
 | 010 | fusionada | [#17](https://github.com/ericroco/ClienteServidor/pull/17) |
-| 011 | implementada, en revisión | PR de `feat/011-productos` |
+| 011 | fusionada (cierre del taller) | [#18](https://github.com/ericroco/ClienteServidor/pull/18) |
 
 ---
 
