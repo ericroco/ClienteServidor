@@ -209,3 +209,45 @@ JOIN (VALUES
     ('Cardio y movilidad', 2, 'Estiramiento de cadera', 3, 10, 30)
 ) AS e(routine_name, day_number, exercise, sets, reps, rest_seconds) ON e.routine_name = r.name
 WHERE NOT EXISTS (SELECT 1 FROM routine_exercises x WHERE x.routine_id = r.id);
+
+CREATE TABLE IF NOT EXISTS diet_plans (
+    id SERIAL PRIMARY KEY,
+    member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+    week_start DATE NOT NULL CHECK (EXTRACT(ISODOW FROM week_start) = 1),
+    daily_calorie_target INTEGER NOT NULL CHECK (daily_calorie_target BETWEEN 1000 AND 5000),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT diet_plans_one_per_member_and_week UNIQUE (member_id, week_start)
+);
+
+CREATE TABLE IF NOT EXISTS diet_meals (
+    id SERIAL PRIMARY KEY,
+    plan_id INTEGER NOT NULL REFERENCES diet_plans(id) ON DELETE CASCADE,
+    day_number INTEGER NOT NULL CHECK (day_number BETWEEN 1 AND 7),
+    meal_type VARCHAR(20) NOT NULL CHECK (meal_type IN ('breakfast', 'morning_snack', 'lunch', 'afternoon_snack', 'dinner')),
+    description VARCHAR(200) NOT NULL,
+    calories INTEGER NOT NULL CHECK (calories BETWEEN 0 AND 3000),
+    CONSTRAINT diet_meals_one_per_slot UNIQUE (plan_id, day_number, meal_type)
+);
+
+INSERT INTO diet_plans (member_id, week_start, daily_calorie_target)
+SELECT m.id, DATE '2026-12-14', 2200
+FROM members m
+WHERE m.email = 'juan.perez@email.com'
+ON CONFLICT (member_id, week_start) DO NOTHING;
+
+INSERT INTO diet_meals (plan_id, day_number, meal_type, description, calories)
+SELECT p.id, d.day_number, d.meal_type, d.description, d.calories
+FROM diet_plans p
+JOIN members m ON m.id = p.member_id AND m.email = 'juan.perez@email.com'
+CROSS JOIN (VALUES
+    (1, 'breakfast', 'Avena con plátano y miel', 450),
+    (1, 'morning_snack', 'Yogur griego con nueces', 250),
+    (1, 'lunch', 'Pechuga a la plancha con arroz y ensalada', 750),
+    (1, 'afternoon_snack', 'Batido de proteína', 300),
+    (1, 'dinner', 'Salmón con verduras al vapor', 600),
+    (2, 'breakfast', 'Huevos revueltos con pan integral', 400),
+    (2, 'lunch', 'Lentejas con arroz', 700),
+    (2, 'dinner', 'Tortilla de verduras', 450)
+) AS d(day_number, meal_type, description, calories)
+WHERE p.week_start = DATE '2026-12-14'
+ON CONFLICT (plan_id, day_number, meal_type) DO NOTHING;
