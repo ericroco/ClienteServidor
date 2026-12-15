@@ -21,6 +21,7 @@
                 <a href="/index.php?controller=routine&action=index" class="nav-link">Rutinas</a>
                 <a href="/index.php?controller=diet&action=index" class="nav-link">Dieta</a>
                 <a href="/index.php?controller=access&action=index" class="nav-link">Accesos</a>
+                <a href="/index.php?controller=product&action=index" class="nav-link">Productos</a>
             </nav>
         </div>
     </header>
@@ -45,7 +46,9 @@
                     'meal_saved' => 'Comida guardada en la dieta',
                     'meal_removed' => 'Comida quitada de la dieta',
                     'checked_in' => 'Entrada registrada',
-                    'checked_out' => 'Salida registrada'
+                    'checked_out' => 'Salida registrada',
+                    'stock_added' => 'Entrada de stock registrada',
+                    'sold' => 'Venta registrada'
                 ];
                 echo htmlspecialchars($messages[is_string($_GET['success']) ? $_GET['success'] : ''] ?? 'Operación exitosa');
                 ?>
@@ -62,7 +65,8 @@
                     'locker_has_history' => 'El casillero tiene asignaciones registradas y no se puede eliminar. Póngalo en mantenimiento si ya no se usa.',
                     'assignment_already_released' => 'La asignación ya estaba liberada',
                     'service_active' => 'Solo se puede eliminar un servicio inactivo: desactívelo primero',
-                    'not_inside' => 'El miembro ya había salido'
+                    'not_inside' => 'El miembro ya había salido',
+                    'product_has_movements' => 'El producto tiene movimientos de stock y no se puede eliminar'
                 ];
                 echo htmlspecialchars($messages[is_string($_GET['error']) ? $_GET['error'] : ''] ?? 'Ha ocurrido un error');
                 ?>
