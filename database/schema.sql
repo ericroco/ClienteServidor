@@ -251,3 +251,56 @@ CROSS JOIN (VALUES
 ) AS d(day_number, meal_type, description, calories)
 WHERE p.week_start = DATE '2026-12-14'
 ON CONFLICT (plan_id, day_number, meal_type) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS access_visits (
+    id SERIAL PRIMARY KEY,
+    member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+    checked_in_at TIMESTAMP(0) NOT NULL,
+    checked_out_at TIMESTAMP(0),
+    CONSTRAINT access_visits_exit_after_entry CHECK (checked_out_at IS NULL OR checked_out_at >= checked_in_at)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS access_visits_one_open_per_member
+    ON access_visits (member_id) WHERE checked_out_at IS NULL;
+
+CREATE INDEX IF NOT EXISTS access_visits_by_entry ON access_visits (checked_in_at DESC);
+
+CREATE TABLE IF NOT EXISTS access_rejections (
+    id SERIAL PRIMARY KEY,
+    member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+    attempted_at TIMESTAMP(0) NOT NULL,
+    reason VARCHAR(20) NOT NULL CHECK (reason IN ('inactive_member', 'no_membership', 'already_inside'))
+);
+
+CREATE INDEX IF NOT EXISTS access_rejections_by_attempt ON access_rejections (attempted_at DESC);
+
+INSERT INTO payments (member_id, membership_type_id, amount, payment_date, payment_method)
+SELECT m.id, t.id, t.price, CAST(now() AT TIME ZONE 'America/Guayaquil' AS DATE) - s.days_ago, 'cash'
+FROM (VALUES
+    ('juan.perez@email.com', 'Mensual', 10),
+    ('maria.garcia@email.com', 'Trimestral', 20),
+    ('carlos.lopez@email.com', 'Mensual', 45)
+) AS s(email, type_name, days_ago)
+JOIN members m ON m.email = s.email
+JOIN membership_types t ON t.name = s.type_name
+WHERE NOT EXISTS (SELECT 1 FROM payments p WHERE p.member_id = m.id);
+
+INSERT INTO access_visits (member_id, checked_in_at, checked_out_at)
+SELECT m.id,
+       DATE_TRUNC('minute', now() AT TIME ZONE 'America/Guayaquil') - v.entered_ago,
+       DATE_TRUNC('minute', now() AT TIME ZONE 'America/Guayaquil') - v.left_ago
+FROM (VALUES
+    ('maria.garcia@email.com', INTERVAL '1 day 3 hours', INTERVAL '1 day 1 hour 30 minutes'),
+    ('juan.perez@email.com', INTERVAL '1 day 2 hours', INTERVAL '1 day 45 minutes'),
+    ('juan.perez@email.com', INTERVAL '40 minutes', NULL)
+) AS v(email, entered_ago, left_ago)
+JOIN members m ON m.email = v.email
+WHERE NOT EXISTS (SELECT 1 FROM access_visits);
+
+INSERT INTO access_rejections (member_id, attempted_at, reason)
+SELECT m.id,
+       DATE_TRUNC('minute', now() AT TIME ZONE 'America/Guayaquil') - INTERVAL '1 day 2 hours 10 minutes',
+       'no_membership'
+FROM members m
+WHERE m.email = 'carlos.lopez@email.com'
+  AND NOT EXISTS (SELECT 1 FROM access_rejections);
