@@ -103,3 +103,9 @@ UPDATE locker_assignments SET released_on = :released_on WHERE id = :id AND rele
 SELECT a.*, l.code FROM locker_assignments a JOIN lockers l ON l.id = a.locker_id
 WHERE a.member_id = :member_id ORDER BY a.assigned_on DESC;
 ```
+
+## Módulos del taller
+
+Cada módulo nuevo documenta su modelo de datos en su spec:
+
+- Servicios: [`specs/007-servicios/data-model.md`](../007-servicios/data-model.md)

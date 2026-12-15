@@ -139,3 +139,24 @@ JOIN members m ON m.email = 'juan.perez@email.com'
 WHERE l.code = 'A-02'
 ON CONFLICT DO NOTHING;
 
+
+CREATE TABLE IF NOT EXISTS services (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(60) NOT NULL,
+    category VARCHAR(20) NOT NULL CHECK (category IN ('training', 'wellness', 'nutrition', 'evaluation')),
+    description TEXT,
+    price DECIMAL(10, 2) NOT NULL CHECK (price >= 0 AND price <= 1000),
+    duration_minutes INTEGER NOT NULL CHECK (duration_minutes BETWEEN 5 AND 480),
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS services_unique_name ON services (LOWER(name));
+
+INSERT INTO services (name, category, description, price, duration_minutes, active) VALUES
+    ('Entrenamiento personal', 'training', 'Sesión uno a uno con un entrenador', 15.00, 60, TRUE),
+    ('Evaluación física', 'evaluation', 'Peso, medidas y composición corporal', 10.00, 30, TRUE),
+    ('Asesoría nutricional', 'nutrition', 'Consulta con plan de alimentación', 20.00, 45, TRUE),
+    ('Sauna', 'wellness', NULL, 5.00, 30, TRUE),
+    ('Masaje deportivo', 'wellness', 'Suspendido hasta contratar masajista', 25.00, 50, FALSE)
+ON CONFLICT DO NOTHING;

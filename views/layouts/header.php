@@ -17,6 +17,7 @@
                 <a href="/index.php?controller=payment&action=index" class="nav-link">Pagos</a>
                 <a href="/index.php?controller=locker&action=index" class="nav-link">Casilleros</a>
                 <a href="/index.php?controller=locker_assignment&action=index" class="nav-link">Asignaciones</a>
+                <a href="/index.php?controller=service&action=index" class="nav-link">Servicios</a>
             </nav>
         </div>
     </header>
@@ -33,7 +34,9 @@
                     'maintenance_on' => 'Casillero puesto en mantenimiento',
                     'maintenance_off' => 'Casillero disponible de nuevo',
                     'assigned' => 'Casillero asignado',
-                    'released' => 'Casillero liberado'
+                    'released' => 'Casillero liberado',
+                    'service_activated' => 'Servicio activado',
+                    'service_deactivated' => 'Servicio desactivado: ya no se ofrece'
                 ];
                 echo htmlspecialchars($messages[is_string($_GET['success']) ? $_GET['success'] : ''] ?? 'Operación exitosa');
                 ?>
@@ -48,7 +51,8 @@
                     'delete_failed' => 'Error al eliminar el registro',
                     'locker_occupied' => 'El casillero está ocupado: libérelo antes de ponerlo en mantenimiento',
                     'locker_has_history' => 'El casillero tiene asignaciones registradas y no se puede eliminar. Póngalo en mantenimiento si ya no se usa.',
-                    'assignment_already_released' => 'La asignación ya estaba liberada'
+                    'assignment_already_released' => 'La asignación ya estaba liberada',
+                    'service_active' => 'Solo se puede eliminar un servicio inactivo: desactívelo primero'
                 ];
                 echo htmlspecialchars($messages[is_string($_GET['error']) ? $_GET['error'] : ''] ?? 'Ha ocurrido un error');
                 ?>
