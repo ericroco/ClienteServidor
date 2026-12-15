@@ -160,3 +160,52 @@ INSERT INTO services (name, category, description, price, duration_minutes, acti
     ('Sauna', 'wellness', NULL, 5.00, 30, TRUE),
     ('Masaje deportivo', 'wellness', 'Suspendido hasta contratar masajista', 25.00, 50, FALSE)
 ON CONFLICT DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS routines (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(60) NOT NULL,
+    goal VARCHAR(20) NOT NULL CHECK (goal IN ('strength', 'hypertrophy', 'endurance', 'weight_loss', 'mobility')),
+    level VARCHAR(20) NOT NULL CHECK (level IN ('beginner', 'intermediate', 'advanced')),
+    days_per_week INTEGER NOT NULL CHECK (days_per_week BETWEEN 1 AND 7),
+    member_id INTEGER REFERENCES members(id) ON DELETE SET NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS routine_exercises (
+    id SERIAL PRIMARY KEY,
+    routine_id INTEGER NOT NULL REFERENCES routines(id) ON DELETE CASCADE,
+    day_number INTEGER NOT NULL CHECK (day_number BETWEEN 1 AND 7),
+    exercise VARCHAR(60) NOT NULL,
+    sets INTEGER NOT NULL CHECK (sets BETWEEN 1 AND 10),
+    reps INTEGER NOT NULL CHECK (reps BETWEEN 1 AND 100),
+    rest_seconds INTEGER NOT NULL CHECK (rest_seconds BETWEEN 0 AND 600)
+);
+
+CREATE INDEX IF NOT EXISTS routine_exercises_by_day ON routine_exercises (routine_id, day_number);
+
+INSERT INTO routines (name, goal, level, days_per_week, member_id)
+SELECT 'Fuerza básica 3 días', 'strength', 'beginner', 3, m.id
+FROM members m
+WHERE m.email = 'juan.perez@email.com'
+  AND NOT EXISTS (SELECT 1 FROM routines WHERE name = 'Fuerza básica 3 días');
+
+INSERT INTO routines (name, goal, level, days_per_week)
+SELECT 'Cardio y movilidad', 'endurance', 'beginner', 2
+WHERE NOT EXISTS (SELECT 1 FROM routines WHERE name = 'Cardio y movilidad');
+
+INSERT INTO routine_exercises (routine_id, day_number, exercise, sets, reps, rest_seconds)
+SELECT r.id, e.day_number, e.exercise, e.sets, e.reps, e.rest_seconds
+FROM routines r
+JOIN (VALUES
+    ('Fuerza básica 3 días', 1, 'Sentadilla', 4, 8, 120),
+    ('Fuerza básica 3 días', 1, 'Press de banca', 4, 8, 120),
+    ('Fuerza básica 3 días', 2, 'Peso muerto', 3, 6, 150),
+    ('Fuerza básica 3 días', 2, 'Dominadas asistidas', 3, 8, 90),
+    ('Fuerza básica 3 días', 3, 'Press militar', 3, 10, 90),
+    ('Fuerza básica 3 días', 3, 'Remo con barra', 3, 10, 90),
+    ('Cardio y movilidad', 1, 'Saltos de cuerda', 5, 50, 60),
+    ('Cardio y movilidad', 1, 'Burpees', 4, 12, 60),
+    ('Cardio y movilidad', 2, 'Zancadas caminando', 3, 20, 60),
+    ('Cardio y movilidad', 2, 'Estiramiento de cadera', 3, 10, 30)
+) AS e(routine_name, day_number, exercise, sets, reps, rest_seconds) ON e.routine_name = r.name
+WHERE NOT EXISTS (SELECT 1 FROM routine_exercises x WHERE x.routine_id = r.id);

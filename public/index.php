@@ -41,7 +41,8 @@ $controllers = [
     'payment' => 'PaymentController',
     'locker' => 'LockerController',
     'locker_assignment' => 'LockerAssignmentController',
-    'service' => 'ServiceController'
+    'service' => 'ServiceController',
+    'routine' => 'RoutineController'
 ];
 
 $frontController = new FrontController($controllers);
