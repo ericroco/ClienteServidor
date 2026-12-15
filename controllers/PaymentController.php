@@ -10,12 +10,16 @@ require_once __DIR__ . '/../models/Payment.php';
 require_once __DIR__ . '/../models/Member.php';
 
 class PaymentController {
+    private const UNPROCESSABLE_ENTITY = 422;
+
     private $paymentModel;
     private $memberModel;
-    
+    private CsrfToken $csrfToken;
+
     public function __construct() {
         $this->paymentModel = new Payment();
         $this->memberModel = new Member();
+        $this->csrfToken = CsrfToken::fromSession();
     }
     
     /**
@@ -24,7 +28,8 @@ class PaymentController {
     public function index() {
         // SERVIDOR: Obtiene datos de la base de datos
         $payments = $this->paymentModel->getAll();
-        
+        $csrfToken = $this->csrfToken->value();
+
         // SERVIDOR: Genera respuesta HTML para el CLIENTE
         require_once __DIR__ . '/../views/payments/index.php';
     }
@@ -36,8 +41,9 @@ class PaymentController {
         // SERVIDOR: Obtiene datos necesarios para el formulario
         $members = $this->memberModel->getAll();
         $membershipTypes = $this->paymentModel->getMembershipTypes();
-        
+
         $errors = [];
+        $csrfToken = $this->csrfToken->value();
         require_once __DIR__ . '/../views/payments/create.php';
     }
     
@@ -45,6 +51,7 @@ class PaymentController {
      * Maneja la petición POST del CLIENTE para crear un nuevo pago
      */
     public function store() {
+        RequestGuard::requirePostWithValidToken($this->csrfToken);
         // SERVIDOR: Valida datos recibidos del CLIENTE
         $errors = $this->validate($_POST);
         
@@ -60,6 +67,8 @@ class PaymentController {
         // SERVIDOR: Devuelve formulario con errores al CLIENTE
         $members = $this->memberModel->getAll();
         $membershipTypes = $this->paymentModel->getMembershipTypes();
+        http_response_code(self::UNPROCESSABLE_ENTITY);
+        $csrfToken = $this->csrfToken->value();
         require_once __DIR__ . '/../views/payments/create.php';
     }
     

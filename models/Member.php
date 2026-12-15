@@ -22,7 +22,8 @@ class Member {
      * @return array Lista de miembros
      */
     public function getAll() {
-        $stmt = $this->db->query("SELECT * FROM members ORDER BY created_at DESC");
+        $stmt = $this->db->prepare("SELECT * FROM members ORDER BY created_at DESC");
+        $stmt->execute();
         return $stmt->fetchAll();
     }
     

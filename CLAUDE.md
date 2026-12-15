@@ -41,6 +41,10 @@ En Git Bash sobre Windows, las rutas del contenedor pasadas como argumento neces
 - Un modelo que usa `Database` hace `require_once __DIR__ . '/../config/database.php'`: el autoload
   del router busca `config/Database.php` (con mayúscula) y en Linux no lo encuentra; en el volumen
   de Docker sobre Windows lo encuentra y carga la clase dos veces.
+- Los ADR del estilo están en `docs/adr/` y los audita el job bloqueante «ADR Audit»
+  (`vendor/bin/phpunit --testsuite Arquitectura` y `scripts/auditar-adr.sh` sobre los dos nodos).
+- Una acción de lectura se llama `index`, `create`, `edit`, `show` o `history`; cualquier otra acción
+  pública modifica datos y su primera línea es `RequestGuard::requirePostWithValidToken(...)`.
 - Las rutas pasan por `controllers/FrontController.php`: una acción es un método público de instancia
   con nombre `^[a-z][A-Za-z]*$`. PHP no muestra errores (`display_errors=Off`): se leen con
   `docker compose logs app`.

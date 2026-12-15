@@ -7,6 +7,9 @@
         <testsuite name="Gimnasio">
             <directory>tests</directory>
         </testsuite>
+        <testsuite name="Arquitectura">
+            <directory>tests/Architecture</directory>
+        </testsuite>
     </testsuites>
     <coverage>
         <include>

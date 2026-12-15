@@ -229,11 +229,48 @@ jobs:
             php -v
           fi
 
+  adr-audit:
+    name: ADR Audit (Cliente-Servidor)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: pdo, pdo_pgsql
+          coverage: none
+
+      - name: Instalar dependencias
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Fitness functions estáticas de los ADR
+        run: ./vendor/bin/phpunit --testsuite Arquitectura --testdox
+
+      - name: Levantar los dos nodos
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.dos-nodos.yml up -d --build --wait
+
+      - name: Auditoría en vivo de los ADR
+        run: bash scripts/auditar-adr.sh http://localhost:8081
+
+      - name: Registros de los nodos si la auditoría falla
+        if: failure()
+        run: docker compose -f docker-compose.dos-nodos.yml logs
+
+      - name: Bajar los dos nodos
+        if: always()
+        run: docker compose -f docker-compose.dos-nodos.yml down -v
+
   # Job 6: Build y Validación Final
   build:
     name: Build & Final Validation
     runs-on: ubuntu-latest
-    needs: [code-quality, security-scan, database-tests]
+    needs: [code-quality, security-scan, database-tests, adr-audit]
     
     steps:
       - name: Checkout código

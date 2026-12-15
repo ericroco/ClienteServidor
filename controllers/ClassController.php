@@ -9,10 +9,14 @@
 require_once __DIR__ . '/../models/Class.php';
 
 class ClassController {
+    private const UNPROCESSABLE_ENTITY = 422;
+
     private $classModel;
-    
+    private CsrfToken $csrfToken;
+
     public function __construct() {
         $this->classModel = new ClassModel();
+        $this->csrfToken = CsrfToken::fromSession();
     }
     
     /**
@@ -21,7 +25,8 @@ class ClassController {
     public function index() {
         // SERVIDOR: Obtiene datos de la base de datos
         $classes = $this->classModel->getAll();
-        
+        $csrfToken = $this->csrfToken->value();
+
         // SERVIDOR: Genera respuesta HTML para el CLIENTE
         require_once __DIR__ . '/../views/classes/index.php';
     }
@@ -31,6 +36,7 @@ class ClassController {
      */
     public function create() {
         $errors = [];
+        $csrfToken = $this->csrfToken->value();
         require_once __DIR__ . '/../views/classes/create.php';
     }
     
@@ -38,6 +44,7 @@ class ClassController {
      * Maneja la petición POST del CLIENTE para crear una nueva clase
      */
     public function store() {
+        RequestGuard::requirePostWithValidToken($this->csrfToken);
         // SERVIDOR: Valida datos recibidos del CLIENTE
         $errors = $this->validate($_POST);
         
@@ -51,6 +58,8 @@ class ClassController {
         }
         
         // SERVIDOR: Devuelve formulario con errores al CLIENTE
+        http_response_code(self::UNPROCESSABLE_ENTITY);
+        $csrfToken = $this->csrfToken->value();
         require_once __DIR__ . '/../views/classes/create.php';
     }
     
@@ -58,7 +67,7 @@ class ClassController {
      * Maneja la petición GET del CLIENTE para mostrar formulario de edición
      */
     public function edit() {
-        $id = $_GET['id'] ?? null;
+        $id = RequestGuard::positiveId($_GET['id'] ?? null);
         
         if (!$id) {
             header('Location: /index.php?controller=class&action=index&error=not_found');
@@ -74,6 +83,7 @@ class ClassController {
         }
         
         $errors = [];
+        $csrfToken = $this->csrfToken->value();
         require_once __DIR__ . '/../views/classes/edit.php';
     }
     
@@ -81,7 +91,8 @@ class ClassController {
      * Maneja la petición POST del CLIENTE para actualizar una clase
      */
     public function update() {
-        $id = $_POST['id'] ?? null;
+        RequestGuard::requirePostWithValidToken($this->csrfToken);
+        $id = RequestGuard::positiveId($_POST['id'] ?? null);
         
         if (!$id) {
             header('Location: /index.php?controller=class&action=index&error=not_found');
@@ -102,6 +113,12 @@ class ClassController {
         
         // SERVIDOR: Devuelve formulario con errores
         $class = $this->classModel->getById($id);
+        if (!$class) {
+            header('Location: /index.php?controller=class&action=index&error=not_found');
+            exit;
+        }
+        http_response_code(self::UNPROCESSABLE_ENTITY);
+        $csrfToken = $this->csrfToken->value();
         require_once __DIR__ . '/../views/classes/edit.php';
     }
     
@@ -109,7 +126,8 @@ class ClassController {
      * Maneja la petición GET del CLIENTE para eliminar una clase
      */
     public function delete() {
-        $id = $_GET['id'] ?? null;
+        RequestGuard::requirePostWithValidToken($this->csrfToken);
+        $id = RequestGuard::positiveId($_POST['id'] ?? null);
         
         if ($id) {
             // SERVIDOR: Elimina de la base de datos

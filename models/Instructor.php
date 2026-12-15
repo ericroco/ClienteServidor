@@ -22,7 +22,8 @@ class Instructor {
      * @return array Lista de instructores
      */
     public function getAll() {
-        $stmt = $this->db->query("SELECT * FROM instructors ORDER BY created_at DESC");
+        $stmt = $this->db->prepare("SELECT * FROM instructors ORDER BY created_at DESC");
+        $stmt->execute();
         return $stmt->fetchAll();
     }
     
