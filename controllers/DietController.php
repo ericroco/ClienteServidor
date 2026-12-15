@@ -5,7 +5,9 @@ class DietController
     private const LIST_URL = '/index.php?controller=diet&action=index';
     private const SHOW_URL = '/index.php?controller=diet&action=show';
     private const UNIQUE_VIOLATION = '23505';
+    private const FOREIGN_KEY_VIOLATION = '23503';
     private const DUPLICATE_WEEK_MESSAGE = 'El miembro ya tiene una dieta para esa semana';
+    private const MISSING_MEMBER_MESSAGE = 'El miembro no existe';
     private const DEFAULT_CALORIE_TARGET = '2000';
     private const NEW_MEAL_DEFAULTS = ['day_number' => '1', 'meal_type' => 'breakfast'];
     private const UNPROCESSABLE_ENTITY = 422;
@@ -113,11 +115,11 @@ class DietController
         try {
             $planId = $this->plans->create($plan);
         } catch (PDOException $exception) {
-            if ((string) $exception->getCode() !== self::UNIQUE_VIOLATION) {
-                throw $exception;
-            }
-
-            return ['week_start' => self::DUPLICATE_WEEK_MESSAGE];
+            return match ((string) $exception->getCode()) {
+                self::UNIQUE_VIOLATION => ['week_start' => self::DUPLICATE_WEEK_MESSAGE],
+                self::FOREIGN_KEY_VIOLATION => ['member_id' => self::MISSING_MEMBER_MESSAGE],
+                default => throw $exception,
+            };
         }
 
         $this->redirectToShow($planId, 'success=created');
