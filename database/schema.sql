@@ -275,7 +275,7 @@ CREATE TABLE IF NOT EXISTS access_rejections (
 CREATE INDEX IF NOT EXISTS access_rejections_by_attempt ON access_rejections (attempted_at DESC);
 
 INSERT INTO payments (member_id, membership_type_id, amount, payment_date, payment_method)
-SELECT m.id, t.id, t.price, CURRENT_DATE - s.days_ago, 'cash'
+SELECT m.id, t.id, t.price, CAST(now() AT TIME ZONE 'America/Guayaquil' AS DATE) - s.days_ago, 'cash'
 FROM (VALUES
     ('juan.perez@email.com', 'Mensual', 10),
     ('maria.garcia@email.com', 'Trimestral', 20),

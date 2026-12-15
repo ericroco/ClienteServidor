@@ -31,6 +31,13 @@ final class RequestGuardTest extends TestCase
         $this->assertSame(12, RequestGuard::positiveId(12));
     }
 
+    public function testPositiveIdStopsAtTheLargestDatabaseInteger(): void
+    {
+        $this->assertSame(2147483647, RequestGuard::positiveId('2147483647'));
+        $this->assertNull(RequestGuard::positiveId('2147483648'));
+        $this->assertNull(RequestGuard::positiveId('99999999999'));
+    }
+
     /**
      * @dataProvider invalidIds
      */

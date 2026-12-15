@@ -4,6 +4,7 @@ final class RequestGuard
 {
     public const METHOD_NOT_ALLOWED = 405;
     public const FORBIDDEN = 403;
+    public const LARGEST_DATABASE_ID = 2147483647;
 
     private const REJECTION_MESSAGES = [
         self::METHOD_NOT_ALLOWED => 'Esta acción solo acepta formularios enviados con el método POST.',
@@ -44,7 +45,9 @@ final class RequestGuard
         if (!is_int($value) && !is_string($value)) {
             return null;
         }
-        $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $id = filter_var($value, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => self::LARGEST_DATABASE_ID],
+        ]);
 
         return $id === false ? null : $id;
     }
