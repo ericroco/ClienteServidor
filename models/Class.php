@@ -22,7 +22,8 @@ class ClassModel {
      * @return array Lista de clases
      */
     public function getAll() {
-        $stmt = $this->db->query("SELECT * FROM classes ORDER BY schedule_time ASC");
+        $stmt = $this->db->prepare("SELECT * FROM classes ORDER BY schedule_time ASC");
+        $stmt->execute();
         return $stmt->fetchAll();
     }
     

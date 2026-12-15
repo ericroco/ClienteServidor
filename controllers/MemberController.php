@@ -14,10 +14,14 @@
 require_once __DIR__ . '/../models/Member.php';
 
 class MemberController {
+    private const UNPROCESSABLE_ENTITY = 422;
+
     private $memberModel;
-    
+    private CsrfToken $csrfToken;
+
     public function __construct() {
         $this->memberModel = new Member();
+        $this->csrfToken = CsrfToken::fromSession();
     }
     
     /**
@@ -27,7 +31,8 @@ class MemberController {
     public function index() {
         // SERVIDOR: Obtiene datos de la base de datos
         $members = $this->memberModel->getAll();
-        
+        $csrfToken = $this->csrfToken->value();
+
         // SERVIDOR: Genera respuesta HTML para el CLIENTE
         require_once __DIR__ . '/../views/members/index.php';
     }
@@ -38,6 +43,7 @@ class MemberController {
      */
     public function create() {
         $errors = [];
+        $csrfToken = $this->csrfToken->value();
         require_once __DIR__ . '/../views/members/create.php';
     }
     
@@ -46,6 +52,7 @@ class MemberController {
      * El SERVIDOR procesa los datos y responde al CLIENTE
      */
     public function store() {
+        RequestGuard::requirePostWithValidToken($this->csrfToken);
         // SERVIDOR: Valida datos recibidos del CLIENTE
         $errors = $this->validate($_POST);
         
@@ -59,6 +66,8 @@ class MemberController {
         }
         
         // SERVIDOR: Devuelve formulario con errores al CLIENTE
+        http_response_code(self::UNPROCESSABLE_ENTITY);
+        $csrfToken = $this->csrfToken->value();
         require_once __DIR__ . '/../views/members/create.php';
     }
     
@@ -66,7 +75,7 @@ class MemberController {
      * Maneja la petición GET del CLIENTE para mostrar formulario de edición
      */
     public function edit() {
-        $id = $_GET['id'] ?? null;
+        $id = RequestGuard::positiveId($_GET['id'] ?? null);
         
         if (!$id) {
             header('Location: /index.php?controller=member&action=index&error=not_found');
@@ -82,6 +91,7 @@ class MemberController {
         }
         
         $errors = [];
+        $csrfToken = $this->csrfToken->value();
         require_once __DIR__ . '/../views/members/edit.php';
     }
     
@@ -89,7 +99,8 @@ class MemberController {
      * Maneja la petición POST del CLIENTE para actualizar un miembro
      */
     public function update() {
-        $id = $_POST['id'] ?? null;
+        RequestGuard::requirePostWithValidToken($this->csrfToken);
+        $id = RequestGuard::positiveId($_POST['id'] ?? null);
         
         if (!$id) {
             header('Location: /index.php?controller=member&action=index&error=not_found');
@@ -110,6 +121,12 @@ class MemberController {
         
         // SERVIDOR: Devuelve formulario con errores
         $member = $this->memberModel->getById($id);
+        if (!$member) {
+            header('Location: /index.php?controller=member&action=index&error=not_found');
+            exit;
+        }
+        http_response_code(self::UNPROCESSABLE_ENTITY);
+        $csrfToken = $this->csrfToken->value();
         require_once __DIR__ . '/../views/members/edit.php';
     }
     
@@ -117,7 +134,8 @@ class MemberController {
      * Maneja la petición GET del CLIENTE para eliminar un miembro
      */
     public function delete() {
-        $id = $_GET['id'] ?? null;
+        RequestGuard::requirePostWithValidToken($this->csrfToken);
+        $id = RequestGuard::positiveId($_POST['id'] ?? null);
         
         if ($id) {
             // SERVIDOR: Elimina de la base de datos

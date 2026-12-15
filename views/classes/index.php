@@ -41,10 +41,13 @@ require_once __DIR__ . '/../layouts/header.php';
                     <td><?php echo htmlspecialchars($class['schedule_days']); ?></td>
                     <td><?php echo htmlspecialchars($class['capacity']); ?></td>
                     <td class="actions-cell">
-                        <a href="/index.php?controller=class&action=edit&id=<?php echo $class['id']; ?>" class="btn btn-sm btn-secondary">Editar</a>
-                        <a href="/index.php?controller=class&action=delete&id=<?php echo $class['id']; ?>" 
-                           class="btn btn-sm btn-danger" 
-                           onclick="return confirm('¿Está seguro de eliminar esta clase?')">Eliminar</a>
+                        <a href="/index.php?controller=class&action=edit&id=<?php echo htmlspecialchars((string) $class['id']); ?>" class="btn btn-sm btn-secondary">Editar</a>
+                        <form method="POST" action="/index.php?controller=class&action=delete" class="inline-form"
+                              onsubmit="return confirm('¿Está seguro de eliminar esta clase?');">
+                            <?php require __DIR__ . '/../partials/csrf_field.php'; ?>
+                            <input type="hidden" name="id" value="<?php echo htmlspecialchars((string) $class['id']); ?>">
+                            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                        </form>
                     </td>
                 </tr>
             <?php endforeach; ?>
