@@ -1,10 +1,11 @@
-# Constitución del Sistema de Gestión de Gimnasio · Módulo de Casilleros
+# Constitución del Sistema de Gestión de Gimnasio
 
-Principios no negociables que cumplen todas las specs del módulo de casilleros (trabajo individual de
-Erick Rodas; módulo del Grupo 2 en la consigna), sus planes y su código. Fuente:
-la consigna del profesor (módulo «gestionar casilleros» sin romper el estilo Cliente-Servidor,
-cada incremento por el pipeline DevSecOps), `GUIA_ESTUDIANTE.md`, `DESPLIEGUE_DOS_NODOS.md`,
-`DEVSECOPS.md` y el roadmap de `plan.md`.
+Principios no negociables que cumplen todas las specs del taller (trabajo individual de Erick
+Rodas): casilleros, servicios, rutinas de ejercicios, dieta semanal, accesos y productos, sus planes
+y su código. Fuente: la consigna del profesor (módulos sin romper el estilo Cliente-Servidor, cada
+incremento por el pipeline DevSecOps y una auditoría que valide los ADR del estilo),
+`GUIA_ESTUDIANTE.md`, `DESPLIEGUE_DOS_NODOS.md`, `DEVSECOPS.md`, la guía de ADR de la asignatura,
+los ADR de `docs/adr/` y el roadmap de `plan.md`.
 
 ## Core Principles
 
@@ -68,8 +69,9 @@ rompe y lo que se demuestra en el video.
 - Un PR no se fusiona si un check falla por su cambio.
 - Las advertencias de los pasos que no bloquean (`continue-on-error`) se revisan y se anotan en el
   PR como riesgo real o falso positivo, porque son la materia del informe de seguridad.
-- Los checks del pipeline no se debilitan para que un cambio pase. Un cambio al pipeline va en su
-  propio PR y se justifica.
+- Los checks del pipeline no se debilitan para que un cambio pase. Un cambio al pipeline se
+  justifica en su PR; si solo agrega un check que refuerza (como el job «ADR Audit»), puede ir en el
+  PR de la spec que lo necesita.
 
 Razón: la consigna exige que cada incremento pase por el pipeline y que se expliquen sus
 resultados.
@@ -83,6 +85,21 @@ resultados.
 - Specs pequeñas: cada una entrega algo que se puede demostrar con los datos de ejemplo.
 
 Razón: menos piezas que explicar en cinco minutos de video.
+
+### VII. Decisiones registradas en ADR y verificadas (NO NEGOCIABLE)
+
+- Las decisiones del estilo Cliente-Servidor están en `docs/adr/`, en formato MADR 4.0.0, con su
+  decision log y sus Y-statements. Un ADR aceptado no se edita: se reemplaza con otro.
+- Cada ADR tiene una «Confirmación» automatizada: fitness functions en `tests/Architecture/` y la
+  auditoría en vivo `scripts/auditar-adr.sh` sobre los dos nodos. Ambas corren en el job bloqueante
+  «ADR Audit» del pipeline.
+- Las acciones de lectura de un controlador se llaman `index`, `create`, `edit`, `show` o `history`;
+  cualquier otra acción pública modifica datos y empieza con
+  `RequestGuard::requirePostWithValidToken()` (ADR-0004).
+- Un PR que hace fallar la auditoría no se fusiona; si una decisión debe cambiar, primero se escribe
+  el ADR que la reemplaza.
+
+Razón: la consigna pide un proceso de auditoría que valide estrictamente los ADR del estilo.
 
 ## Restricciones técnicas
 
@@ -114,6 +131,7 @@ Razón: menos piezas que explicar en cinco minutos de video.
 - La autorrevisión de cada PR comprueba que el cambio cumple los principios I a VI.
 - Historial: 1.0.0 (2026-12-12) trabajo en grupo con revisión cruzada; 1.1.0 (2026-12-12) el
   trabajo pasa a ser individual y la revisión cruzada se reemplaza por la autorrevisión con la
-  plantilla de PR.
+  plantilla de PR; 1.2.0 (2026-12-14) el alcance pasa a todos los módulos del taller, se añade el
+  principio VII (ADR verificados) y el pipeline puede reforzarse en el PR de la spec que lo necesita.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-12 | **Last Amended**: 2026-12-12
+**Version**: 1.2.0 | **Ratified**: 2026-12-12 | **Last Amended**: 2026-12-14

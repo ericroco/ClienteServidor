@@ -13,6 +13,11 @@ pasa por el pipeline DevSecOps del repositorio.
 **Alcance (2026-12-12):** CRUD de casilleros más asignación de casilleros a miembros, con reglas de
 negocio. El proyecto es individual: todas las specs son de Erick.
 
+**Alcance ampliado (2026-12-14):** para completar el taller se agregan los módulos Servicios,
+Rutinas de ejercicios, Dieta semanal, Accesos y Productos (specs 007 a 011), y la spec 006 registra
+los ADR del estilo Cliente-Servidor (`docs/adr/`) con un proceso de auditoría automática que corre en
+cada PR (job «ADR Audit»).
+
 Los principios que manda todo están en la constitución:
 [`.specify/memory/constitution.md`](.specify/memory/constitution.md).
 
@@ -82,6 +87,12 @@ Detalles de esta versión:
 | 003 | Despliegue en dos nodos | M | 000 |
 | 004 | Seguridad y pipeline | M | 001 y 002 |
 | 005 | Integración, demo y video | S | 001 a 004 |
+| 006 | ADR del estilo Cliente-Servidor y su auditoría | M | 003 y 004 |
+| 007 | Módulo Servicios | S | 006 |
+| 008 | Módulo Rutinas de ejercicios | M | 006 |
+| 009 | Módulo Dieta semanal | M | 006 |
+| 010 | Módulo Accesos | M | 006 |
+| 011 | Módulo Productos y cierre del taller | M | 006 |
 
 Tamaños: S = 1 punto (hasta 1 día); M = 2 puntos (2 o 3 días).
 
@@ -206,6 +217,21 @@ con la anterior ya fusionada, así que no hay conflictos entre ramas.
   - el recorrido funciona desde el nodo cliente;
   - el README explica cómo levantar, probar y desplegar.
 
+### 006 a 011 · Taller completo
+
+Cada módulo sigue el patrón de casilleros: tabla en `schema.sql`, clase `*Rules` sin base de datos
+con sus pruebas escritas antes, modelo, controlador, vistas, mapa y menú; todo cambio va por POST con
+token y pasa por el job «ADR Audit».
+
+| Spec | Qué entra | Reglas que se demuestran |
+|---|---|---|
+| 006 | 6 ADR (MADR 4.0.0), `tests/Architecture/`, `scripts/auditar-adr.sh`, job «ADR Audit»; Miembros, Clases y Pagos en regla | la auditoría falla en el código base y pasa al terminar |
+| 007 | Servicios: catálogo con categoría, precio y duración; activar y desactivar | nombre único; solo se elimina un servicio inactivo |
+| 008 | Rutinas: rutina con objetivo, nivel y días; ejercicios por día | un ejercicio no cae en un día que la rutina no tiene; miembro activo |
+| 009 | Dieta semanal: plan por miembro y semana; grilla de 7 días por 5 comidas | un plan por miembro y semana; la semana empieza en lunes; aviso si se pasa la meta |
+| 010 | Accesos: entrada, salida, «Dentro ahora» e historial | solo entra un miembro activo con membresía vigente y que no esté dentro; los rechazos quedan registrados |
+| 011 | Productos: catálogo, entradas y ventas de stock; cierre del taller | SKU único; una venta no deja stock negativo; no se elimina un producto con movimientos |
+
 ---
 
 ## 5. Issues
@@ -269,6 +295,7 @@ PR, porque son el material de la 004 y del video.
 | 003 | implementada, en revisión | [#10](https://github.com/ericroco/ClienteServidor/pull/10) |
 | 004 | implementada, en revisión | [#11](https://github.com/ericroco/ClienteServidor/pull/11) |
 | 005 | implementada, en revisión | [#12](https://github.com/ericroco/ClienteServidor/pull/12) |
+| 006 | implementada, en revisión | PR de `feat/006-adr-auditoria` |
 
 ---
 
