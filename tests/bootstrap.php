@@ -16,3 +16,4 @@ spl_autoload_register(static function (string $class): void {
 });
 
 require_once __DIR__ . '/DatabaseTestCase.php';
+require_once __DIR__ . '/Architecture/ProjectSources.php';
