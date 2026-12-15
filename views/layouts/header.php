@@ -19,6 +19,7 @@
                 <a href="/index.php?controller=locker_assignment&action=index" class="nav-link">Asignaciones</a>
                 <a href="/index.php?controller=service&action=index" class="nav-link">Servicios</a>
                 <a href="/index.php?controller=routine&action=index" class="nav-link">Rutinas</a>
+                <a href="/index.php?controller=diet&action=index" class="nav-link">Dieta</a>
             </nav>
         </div>
     </header>
@@ -39,7 +40,9 @@
                     'service_activated' => 'Servicio activado',
                     'service_deactivated' => 'Servicio desactivado: ya no se ofrece',
                     'exercise_added' => 'Ejercicio agregado a la rutina',
-                    'exercise_removed' => 'Ejercicio quitado de la rutina'
+                    'exercise_removed' => 'Ejercicio quitado de la rutina',
+                    'meal_saved' => 'Comida guardada en la dieta',
+                    'meal_removed' => 'Comida quitada de la dieta'
                 ];
                 echo htmlspecialchars($messages[is_string($_GET['success']) ? $_GET['success'] : ''] ?? 'Operación exitosa');
                 ?>

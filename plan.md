@@ -297,7 +297,8 @@ PR, porque son el material de la 004 y del video.
 | 005 | fusionada | [#12](https://github.com/ericroco/ClienteServidor/pull/12) |
 | 006 | fusionada | [#13](https://github.com/ericroco/ClienteServidor/pull/13) |
 | 007 | fusionada | [#14](https://github.com/ericroco/ClienteServidor/pull/14) |
-| 008 | implementada, en revisión | PR de `feat/008-rutinas` |
+| 008 | fusionada | [#15](https://github.com/ericroco/ClienteServidor/pull/15) |
+| 009 | implementada, en revisión | PR de `feat/009-dieta` |
 
 ---
 
