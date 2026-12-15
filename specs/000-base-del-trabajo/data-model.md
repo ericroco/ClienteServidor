@@ -109,3 +109,4 @@ WHERE a.member_id = :member_id ORDER BY a.assigned_on DESC;
 Cada módulo nuevo documenta su modelo de datos en su spec:
 
 - Servicios: [`specs/007-servicios/data-model.md`](../007-servicios/data-model.md)
+- Rutinas de ejercicios: [`specs/008-rutinas/data-model.md`](../008-rutinas/data-model.md)

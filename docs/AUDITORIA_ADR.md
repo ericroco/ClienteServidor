@@ -51,3 +51,4 @@ ni entrada en el mapa; el `FrontController` no lo despacha (la auditoría en viv
 |---|---|---|---|
 | 006 (sistema con casilleros) | 24 de 24 | 65 de 65 | cumple |
 | 007 (más Servicios) | 24 de 24 | 77 de 77 | cumple |
+| 008 (más Rutinas) | 24 de 24 | 91 de 91 | cumple |
