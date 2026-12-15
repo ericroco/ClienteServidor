@@ -76,12 +76,13 @@ Si una página muestra «Ocurrió un error en el servidor», el detalle está en
 
 | Qué | Comando |
 |---|---|
-| Pruebas unitarias, de integración y de concurrencia (PHPUnit, 124) | `docker compose exec app vendor/bin/phpunit` |
+| Pruebas unitarias, de integración, de concurrencia y de arquitectura (PHPUnit, 268) | `docker compose exec app vendor/bin/phpunit` |
 | Recorrido completo por HTTP (31 comprobaciones) | `bash tests/e2e/recorrido_casilleros.sh http://localhost:8080` (o `:8081` para el nodo cliente) |
 | Estilo y análisis estático | `docker compose exec app vendor/bin/phpcs --standard=PSR12 config/ models/ controllers/` y `docker compose exec app vendor/bin/phpstan analyse --level=5 --memory-limit=1G config/ models/ controllers/` |
 | Los pasos del pipeline en local | ver [`docs/INFORME_SEGURIDAD.md`](docs/INFORME_SEGURIDAD.md#2-cómo-se-obtuvieron-los-resultados) |
 
-Cada spec tiene su guía de verificación manual en `specs/NNN-*/quickstart.md`.
+Las specs 000 a 005 tienen su guía de verificación manual en `specs/NNN-*/quickstart.md`. Las
+specs 006 a 011 se verifican con sus pruebas y con la auditoría de ADR.
 
 El recorrido E2E deja una asignación liberada en el historial de un casillero de ejemplo.
 
@@ -98,7 +99,9 @@ El recorrido E2E deja una asignación liberada en el historial de un casillero d
 |---|---|
 | [`plan.md`](plan.md) | roadmap, fichas de las specs, flujo de trabajo y estado |
 | [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | principios del trabajo |
-| [`specs/`](specs/) | spec, plan, tareas y guía de verificación de cada incremento (000 a 005) |
+| [`specs/`](specs/) | spec, plan, tareas y modelo de datos o guía de verificación de cada incremento (000 a 011) |
+| [`docs/adr/`](docs/adr/README.md) | ADR del estilo Cliente-Servidor en MADR 4.0.0 y su decision log |
+| [`docs/AUDITORIA_ADR.md`](docs/AUDITORIA_ADR.md) | cómo se auditan los ADR y el resultado de cada spec |
 | [`docs/DOS_NODOS.md`](docs/DOS_NODOS.md) | despliegue en dos nodos y evidencias de las IPs |
 | [`docs/INFORME_SEGURIDAD.md`](docs/INFORME_SEGURIDAD.md) | resultados del pipeline DevSecOps, hallazgos y recomendaciones |
 | [`docs/GUION_VIDEO.md`](docs/GUION_VIDEO.md) | guion del video de 5 minutos |
@@ -122,6 +125,48 @@ docker-compose.yml                     entorno de desarrollo
 docker-compose.dos-nodos.yml           despliegue en dos nodos
 tests/                                 PHPUnit y recorrido E2E
 ```
+
+## 🧩 Taller completo: specs 006 a 011
+
+Después de los casilleros, el taller suma la auditoría de los ADR del estilo Cliente-Servidor y cinco
+módulos más. Todos siguen el mismo patrón:
+- tabla en `database/schema.sql`;
+- clase `*Rules` sin base de datos, con sus pruebas escritas antes del código;
+- modelo, controlador, vistas, entrada en el mapa de rutas y enlace en el menú.
+
+Todo cambio va por POST con token y pasa por el job bloqueante «ADR Audit» del pipeline.
+
+| Spec | Menú | Qué hace | Reglas que hace cumplir el servidor |
+|---|---|---|---|
+| 006 | — | 6 ADR en MADR 4.0.0 ([`docs/adr/`](docs/adr/README.md)), fitness functions en `tests/Architecture/`, auditoría en vivo `scripts/auditar-adr.sh`; Miembros, Clases y Pagos en regla | la auditoría falló en el código base y pasa al terminar |
+| 007 | Servicios | catálogo con categoría, precio y duración; activar y desactivar | nombre único; solo se elimina un servicio inactivo |
+| 008 | Rutinas | rutina con objetivo, nivel y días; ejercicios por día | un ejercicio no cae en un día que la rutina no tiene; solo miembros activos |
+| 009 | Dieta | plan semanal por miembro: grilla de 7 días por 5 comidas y meta diaria | un plan por miembro y semana; la semana empieza en lunes; aviso si un día supera la meta |
+| 010 | Accesos | entrada, salida, «Dentro ahora» e historial | solo entra un miembro activo, con membresía vigente y que no esté dentro; los rechazos quedan registrados |
+| 011 | Productos | catálogo, entradas y ventas de stock | SKU único; una venta no deja stock negativo y cobra el precio del producto; no se elimina un producto con movimientos |
+
+En cada módulo la base respalda la regla con una restricción, para que dos peticiones a la vez no se
+la salten:
+- `UNIQUE`, `CHECK` e índices únicos parciales;
+- `ON DELETE RESTRICT`;
+- bloqueo de fila con `FOR UPDATE`.
+
+**Auditar los ADR** (resultado por spec en [`docs/AUDITORIA_ADR.md`](docs/AUDITORIA_ADR.md)):
+
+```bash
+docker compose -f docker-compose.dos-nodos.yml up -d --build
+docker compose -f docker-compose.dos-nodos.yml exec servidor composer install
+scripts/auditar-adr.sh
+```
+
+**Datos de ejemplo para recorrer los módulos:**
+- Juan Pérez:
+  - tiene la rutina «Fuerza básica 3 días» y la dieta de la semana del 14/12/2026, cuyo lunes supera la meta;
+  - su membresía mensual está vigente y está dentro del gimnasio.
+- Carlos López tiene la membresía vencida, así que su entrada se rechaza y queda en el historial.
+- En Productos:
+  - el agua tiene stock bajo (3 unidades);
+  - la toalla no tiene movimientos, así que se puede eliminar.
 
 ## 🏗️ Arquitectura
 
