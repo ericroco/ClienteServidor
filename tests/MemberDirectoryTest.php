@@ -19,6 +19,17 @@ final class MemberDirectoryTest extends DatabaseTestCase
         $this->assertNotContains($inactiveId, $ids);
     }
 
+    public function testAllListsEveryMemberWithItsStatus(): void
+    {
+        $activeId = $this->insertMember('todos.activo@prueba.test');
+        $suspendedId = $this->insertMember('todos.suspendido@prueba.test', 'suspended');
+
+        $members = array_column((new MemberDirectory($this->connection))->all(), null, 'id');
+
+        $this->assertSame('active', $members[$activeId]['status']);
+        $this->assertSame('suspended', $members[$suspendedId]['status']);
+    }
+
     public function testFindReturnsTheStatusOrNull(): void
     {
         $inactiveId = $this->insertMember('estado.directorio@prueba.test', 'suspended');

@@ -21,6 +21,14 @@ class MemberDirectory
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function all(): array
+    {
+        $statement = $this->db->prepare('SELECT id, name, email, status FROM members ORDER BY name');
+        $statement->execute();
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function find(int $id): ?array
     {
         $statement = $this->db->prepare('SELECT id, name, email, status FROM members WHERE id = :id');

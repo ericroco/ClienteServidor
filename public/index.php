@@ -43,7 +43,8 @@ $controllers = [
     'locker_assignment' => 'LockerAssignmentController',
     'service' => 'ServiceController',
     'routine' => 'RoutineController',
-    'diet' => 'DietController'
+    'diet' => 'DietController',
+    'access' => 'AccessController'
 ];
 
 $frontController = new FrontController($controllers);

@@ -111,3 +111,4 @@ Cada módulo nuevo documenta su modelo de datos en su spec:
 - Servicios: [`specs/007-servicios/data-model.md`](../007-servicios/data-model.md)
 - Rutinas de ejercicios: [`specs/008-rutinas/data-model.md`](../008-rutinas/data-model.md)
 - Dieta semanal: [`specs/009-dieta-semanal/data-model.md`](../009-dieta-semanal/data-model.md)
+- Accesos: [`specs/010-accesos/data-model.md`](../010-accesos/data-model.md)

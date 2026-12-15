@@ -20,6 +20,7 @@
                 <a href="/index.php?controller=service&action=index" class="nav-link">Servicios</a>
                 <a href="/index.php?controller=routine&action=index" class="nav-link">Rutinas</a>
                 <a href="/index.php?controller=diet&action=index" class="nav-link">Dieta</a>
+                <a href="/index.php?controller=access&action=index" class="nav-link">Accesos</a>
             </nav>
         </div>
     </header>
@@ -42,7 +43,9 @@
                     'exercise_added' => 'Ejercicio agregado a la rutina',
                     'exercise_removed' => 'Ejercicio quitado de la rutina',
                     'meal_saved' => 'Comida guardada en la dieta',
-                    'meal_removed' => 'Comida quitada de la dieta'
+                    'meal_removed' => 'Comida quitada de la dieta',
+                    'checked_in' => 'Entrada registrada',
+                    'checked_out' => 'Salida registrada'
                 ];
                 echo htmlspecialchars($messages[is_string($_GET['success']) ? $_GET['success'] : ''] ?? 'Operación exitosa');
                 ?>
@@ -58,7 +61,8 @@
                     'locker_occupied' => 'El casillero está ocupado: libérelo antes de ponerlo en mantenimiento',
                     'locker_has_history' => 'El casillero tiene asignaciones registradas y no se puede eliminar. Póngalo en mantenimiento si ya no se usa.',
                     'assignment_already_released' => 'La asignación ya estaba liberada',
-                    'service_active' => 'Solo se puede eliminar un servicio inactivo: desactívelo primero'
+                    'service_active' => 'Solo se puede eliminar un servicio inactivo: desactívelo primero',
+                    'not_inside' => 'El miembro ya había salido'
                 ];
                 echo htmlspecialchars($messages[is_string($_GET['error']) ? $_GET['error'] : ''] ?? 'Ha ocurrido un error');
                 ?>
