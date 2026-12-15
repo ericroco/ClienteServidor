@@ -44,7 +44,8 @@ $controllers = [
     'service' => 'ServiceController',
     'routine' => 'RoutineController',
     'diet' => 'DietController',
-    'access' => 'AccessController'
+    'access' => 'AccessController',
+    'product' => 'ProductController'
 ];
 
 $frontController = new FrontController($controllers);

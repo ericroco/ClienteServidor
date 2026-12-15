@@ -304,3 +304,66 @@ SELECT m.id,
 FROM members m
 WHERE m.email = 'carlos.lopez@email.com'
   AND NOT EXISTS (SELECT 1 FROM access_rejections);
+
+CREATE TABLE IF NOT EXISTS products (
+    id SERIAL PRIMARY KEY,
+    sku VARCHAR(20) NOT NULL,
+    name VARCHAR(80) NOT NULL,
+    category VARCHAR(20) NOT NULL CHECK (category IN ('supplement', 'drink', 'snack', 'apparel', 'accessory')),
+    sale_price DECIMAL(10, 2) NOT NULL CHECK (sale_price >= 0 AND sale_price <= 1000),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS products_unique_sku ON products (UPPER(sku));
+
+CREATE TABLE IF NOT EXISTS stock_movements (
+    id SERIAL PRIMARY KEY,
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
+    movement_type VARCHAR(10) NOT NULL CHECK (movement_type IN ('entry', 'sale')),
+    quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 1000),
+    unit_price DECIMAL(10, 2) NOT NULL CHECK (unit_price >= 0 AND unit_price <= 1000),
+    member_id INTEGER REFERENCES members(id) ON DELETE SET NULL,
+    moved_on DATE NOT NULL,
+    notes VARCHAR(200),
+    CONSTRAINT stock_movements_buyer_only_on_sale CHECK (movement_type = 'sale' OR member_id IS NULL)
+);
+
+CREATE INDEX IF NOT EXISTS stock_movements_by_product ON stock_movements (product_id, moved_on DESC);
+
+CREATE OR REPLACE VIEW product_stock AS
+SELECT
+    p.id,
+    p.sku,
+    p.name,
+    p.category,
+    p.sale_price,
+    p.created_at,
+    CAST(COALESCE(SUM(CASE mv.movement_type WHEN 'entry' THEN mv.quantity ELSE -mv.quantity END), 0) AS INTEGER) AS stock,
+    CAST(COUNT(mv.id) AS INTEGER) AS movement_count
+FROM products p
+LEFT JOIN stock_movements mv ON mv.product_id = p.id
+GROUP BY p.id;
+
+INSERT INTO products (sku, name, category, sale_price) VALUES
+    ('SUP-WHEY-01', 'Proteína whey 2 lb', 'supplement', 45.00),
+    ('BEB-AGUA-500', 'Agua mineral 500 ml', 'drink', 0.75),
+    ('BEB-ISO-600', 'Bebida isotónica 600 ml', 'drink', 1.50),
+    ('SNK-BARRA-01', 'Barra de proteína', 'snack', 2.25),
+    ('ACC-TOALLA-01', 'Toalla de microfibra', 'accessory', 8.00)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO stock_movements (product_id, movement_type, quantity, unit_price, member_id, moved_on)
+SELECT p.id, s.movement_type, s.quantity, s.unit_price, m.id,
+       CAST(now() AT TIME ZONE 'America/Guayaquil' AS DATE) - s.days_ago
+FROM (VALUES
+    ('SUP-WHEY-01', 'entry', 10, 30.00, NULL, 14),
+    ('BEB-AGUA-500', 'entry', 48, 0.35, NULL, 14),
+    ('BEB-ISO-600', 'entry', 24, 0.80, NULL, 14),
+    ('SNK-BARRA-01', 'entry', 20, 1.20, NULL, 14),
+    ('SUP-WHEY-01', 'sale', 2, 45.00, 'juan.perez@email.com', 6),
+    ('BEB-AGUA-500', 'sale', 45, 0.75, NULL, 3),
+    ('SNK-BARRA-01', 'sale', 5, 2.25, 'maria.garcia@email.com', 1)
+) AS s(sku, movement_type, quantity, unit_price, buyer_email, days_ago)
+JOIN products p ON p.sku = s.sku
+LEFT JOIN members m ON m.email = s.buyer_email
+WHERE NOT EXISTS (SELECT 1 FROM stock_movements);

@@ -54,3 +54,4 @@ ni entrada en el mapa; el `FrontController` no lo despacha (la auditoría en viv
 | 008 (más Rutinas) | 24 de 24 | 91 de 91 | cumple |
 | 009 (más Dieta semanal) | 24 de 24 | 103 de 103 | cumple |
 | 010 (más Accesos) | 24 de 24 | 111 de 111 | cumple |
+| 011 (más Productos, cierre del taller) | 24 de 24 | 125 de 125 | cumple |

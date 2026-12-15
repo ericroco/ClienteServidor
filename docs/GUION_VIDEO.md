@@ -133,6 +133,23 @@ curl.exe -i "http://localhost:8081/index.php?controller=member&action=%3Cscript%
 > borrados por GET de los módulos originales, la autenticación, HTTPS y actualizar PHP 8.1 y
 > PostgreSQL 14, que ya no tienen soporte. Gracias.
 
+## Anexo: recorrido de los módulos del taller (specs 006 a 011)
+
+Clip aparte, después del video de 5 minutos. Se graba desde el nodo cliente (`localhost:8081`) con
+los datos de ejemplo recién cargados (`docker compose -f docker-compose.dos-nodos.yml down -v` y
+`up -d`).
+
+| Módulo | Acción | Qué se ve |
+|---|---|---|
+| Servicios | eliminar «Sauna» (activo) | «Solo se puede eliminar un servicio inactivo: desactívelo primero» |
+| Rutinas | agregar un ejercicio en el día 5 de «Fuerza básica 3 días» | 422 «Escriba un número entero entre 1 y 3»: la rutina no tiene ese día |
+| Dieta | abrir la dieta de Juan Pérez | grilla de la semana y aviso «Superan la meta diaria: Lunes» |
+| Accesos | registrar la entrada de Carlos López | 422 «Entrada rechazada para Carlos López (Sin membresía vigente)»; aparece en el historial |
+| Accesos | registrar la entrada de Juan Pérez | «Ya está dentro»; después, **Registrar salida** lo saca de «Dentro ahora» |
+| Productos | vender 5 aguas (hay 3) | 422 «Solo hay 3 unidades en stock»; el stock no cambia |
+| Productos | eliminar el agua y luego la toalla | el agua se queda porque tiene movimientos; la toalla se elimina |
+| Auditoría | `scripts/auditar-adr.sh` | resumen por ADR y «Veredicto: la solución CUMPLE los ADR del estilo Cliente-Servidor» |
+
 ## Lista de control
 
 - [ ] Dura 5 minutos o menos.
