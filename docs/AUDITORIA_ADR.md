@@ -50,3 +50,4 @@ ni entrada en el mapa; el `FrontController` no lo despacha (la auditoría en viv
 | Spec | Estática | En vivo | Veredicto |
 |---|---|---|---|
 | 006 (sistema con casilleros) | 24 de 24 | 65 de 65 | cumple |
+| 007 (más Servicios) | 24 de 24 | 77 de 77 | cumple |

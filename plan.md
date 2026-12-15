@@ -289,13 +289,14 @@ PR, porque son el material de la 004 y del video.
 
 | Spec | Estado | PR |
 |---|---|---|
-| 000 | implementada, en revisión | [#7](https://github.com/ericroco/ClienteServidor/pull/7) |
-| 001 | implementada, en revisión | [#8](https://github.com/ericroco/ClienteServidor/pull/8) |
-| 002 | implementada, en revisión | [#9](https://github.com/ericroco/ClienteServidor/pull/9) |
-| 003 | implementada, en revisión | [#10](https://github.com/ericroco/ClienteServidor/pull/10) |
-| 004 | implementada, en revisión | [#11](https://github.com/ericroco/ClienteServidor/pull/11) |
-| 005 | implementada, en revisión | [#12](https://github.com/ericroco/ClienteServidor/pull/12) |
-| 006 | implementada, en revisión | PR de `feat/006-adr-auditoria` |
+| 000 | fusionada | [#7](https://github.com/ericroco/ClienteServidor/pull/7) |
+| 001 | fusionada | [#8](https://github.com/ericroco/ClienteServidor/pull/8) |
+| 002 | fusionada | [#9](https://github.com/ericroco/ClienteServidor/pull/9) |
+| 003 | fusionada | [#10](https://github.com/ericroco/ClienteServidor/pull/10) |
+| 004 | fusionada | [#11](https://github.com/ericroco/ClienteServidor/pull/11) |
+| 005 | fusionada | [#12](https://github.com/ericroco/ClienteServidor/pull/12) |
+| 006 | fusionada | [#13](https://github.com/ericroco/ClienteServidor/pull/13) |
+| 007 | implementada, en revisión | PR de `feat/007-servicios` |
 
 ---
 
